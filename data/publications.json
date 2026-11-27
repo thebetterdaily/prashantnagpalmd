@@ -1,0 +1,2141 @@
+{
+ "updated": "2026-11-27",
+ "publications": [
+  {
+   "pmid": "42893061",
+   "doi": "10.1016/j.ajpc.2026.101712",
+   "year": 2026,
+   "journal": "Am J Prev Cardiol",
+   "title": "Whole heart atherosclerosis volume and risk for major adverse cardiovascular events across the clinical likelihood for obstructive CAD; the CONFIRM2 study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42482440",
+   "doi": "10.1002/mp.70595",
+   "year": 2026,
+   "journal": "Med Phys",
+   "title": "A modality-agnostic coronary artery habitat model for cardiac sparing in radiotherapy",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41860517",
+   "doi": "10.1016/j.jacr.2026.02.030",
+   "year": 2026,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Suspected and Known Renal or Splanchnic Artery Aneurysm",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "41906604",
+   "doi": "10.1016/j.jacadv.2026.102618",
+   "year": 2026,
+   "journal": "JACC Adv",
+   "title": "AI-Driven Quantitative Coronary CT Angiography in Suspected Coronary Artery Disease: Multicenter CONFIRM2 Registry",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque",
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41973049",
+   "doi": "10.1097/RCT.0000000000001866",
+   "year": 2026,
+   "journal": "J Comput Assist Tomogr",
+   "title": "Ability of Deep Learning Image Reconstruction to Preserve Detail and Remove Noise in Coronary Computed Tomography Angiography: A Clinical Analysis",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque",
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42439872",
+   "doi": "10.1097/RCT.0000000000001913",
+   "year": 2026,
+   "journal": "J Comput Assist Tomogr",
+   "title": "Commentary: Extending Opportunistic Aortic Calcium Scoring Beyond Noncontrast CT",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Coronary CT & plaque",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "41880763",
+   "doi": "10.1088/1361-6560/ae5752",
+   "year": 2026,
+   "journal": "Phys Med Biol",
+   "title": "Deducing cardiorespiratory motion of cardiac substructures using a novel 5D-MRI workflow for radiotherapy",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41353071",
+   "doi": "10.1016/j.acra.2025.11.028",
+   "year": 2026,
+   "journal": "Acad Radiol",
+   "title": "Deep Learning-Based Cardiac MRI Planning from Localizers to Cine Views Using Landmark Detection",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41718819",
+   "doi": "10.1007/s10554-026-03653-5",
+   "year": 2026,
+   "journal": "Int J Cardiovasc Imaging",
+   "title": "Dynamic peri-device leak assessment of left atrial appendage occlusion device using super-resolution CT imaging",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Structural heart & devices"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42601303",
+   "doi": "10.1016/j.jcct.2026.07.014",
+   "year": 2026,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "ECG-Gated Metal Artifact Reduction Rescues Post-Coil Embolization Cardiac CT After Watchman Device Failure",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "40928233",
+   "doi": "10.1002/jmri.70114",
+   "year": 2026,
+   "journal": "J Magn Reson Imaging",
+   "title": "Editorial for \"A Deep Learning-Based Fully Automated Cardiac MRI Segmentation Approach for Tetralogy of Fallot Patients\"",
+   "role": "Senior author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "41384946",
+   "doi": "10.1097/RCT.0000000000001812",
+   "year": 2026,
+   "journal": "J Comput Assist Tomogr",
+   "title": "Image Quality Assessment of Deep Learning-Based Virtual Monoenergetic Images From Single-Energy CT Pulmonary Angiography",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42340449",
+   "doi": "10.1007/s00246-026-04337-6",
+   "year": 2026,
+   "journal": "Pediatr Cardiol",
+   "title": "Immersive Three-Dimensional Visualization as a Routine Tool for Complex Congenital Cardiac Surgical Planning: A Perspective",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42963303",
+   "doi": "10.1016/j.jcct.2026.10.007",
+   "year": 2026,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Impact of computed tomography-derived fractional flow reserve on long-term outcomes in patients with stable coronary artery disease: A systematic review and meta-analysis",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41065556",
+   "doi": "10.1097/RCT.0000000000001815",
+   "year": 2026,
+   "journal": "J Comput Assist Tomogr",
+   "title": "Invited Commentary: Advancing Coronary Artery Calcium Scoring With Motion Correction Algorithm",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "42560827",
+   "doi": "10.1148/rg.250254",
+   "year": 2026,
+   "journal": "Radiographics",
+   "title": "Invited Commentary: Navigating the Vascular Imaging Challenges in Athletes",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "41271169",
+   "doi": "10.1016/j.radonc.2025.111296",
+   "year": 2026,
+   "journal": "Radiother Oncol",
+   "title": "Modality-AGnostic image Cascade (MAGIC) for multi-modality cardiac substructure segmentation",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "also_in": [
+    "ArXiv"
+   ],
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42634934",
+   "doi": "10.1161/CIRCHEARTFAILURE.126.014620",
+   "year": 2026,
+   "journal": "Circ Heart Fail",
+   "title": "Multimodal Framework of Left Heart-Pulmonary Vascular Remodeling Underlying Right Ventricular Failure in PH-HFpEF",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular",
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41324522",
+   "doi": "10.1016/j.jcmg.2025.09.021",
+   "year": 2026,
+   "journal": "JACC Cardiovasc Imaging",
+   "title": "Prognostic Value of AI-Based Quantitative Coronary CTA vs Human Reader-Based Visual Assessment: Results From the CONFIRM2 Registry",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque",
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": true,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42305362",
+   "doi": "10.1016/j.radcr.2026.05.044",
+   "year": 2026,
+   "journal": "Radiol Case Rep",
+   "title": "Rethinking the \"D-\" and \" L-\" prefix paradigm for transposition",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "42966716",
+   "doi": "10.1016/j.jcct.2026.09.012",
+   "year": 2026,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Updates in cardiovascular CT imaging in 2025: A year in review",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": true,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "40162910",
+   "doi": "10.1161/CIRCIMAGING.125.018235",
+   "year": 2025,
+   "journal": "Circ Cardiovasc Imaging",
+   "title": "AI-Quantitative CT Coronary Plaque Features Associate With a Higher Relative Risk in Women: CONFIRM2 Registry",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque",
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": true,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39708706",
+   "doi": "10.1016/j.ejrad.2024.111891",
+   "year": 2025,
+   "journal": "Eur J Radiol",
+   "title": "Addressing Inter-reconstruction variability in multi-energy myocardial CT Radiomics: The Benefits of combat harmonization",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39496494",
+   "doi": "10.1136/thorax-2024-222002",
+   "year": 2025,
+   "journal": "Thorax",
+   "title": "Associations of pulmonary microvascular blood volume with per cent emphysema and CT emphysema subtypes in the community: the MESA Lung study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39447037",
+   "doi": "10.1093/bjr/tqae211",
+   "year": 2025,
+   "journal": "Br J Radiol",
+   "title": "Automated CT-based decoupling of the effects of airway narrowing and wall thinning on airway counts in chronic obstructive pulmonary disease",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "40216074",
+   "doi": "10.1016/j.jocmr.2025.101891",
+   "year": 2025,
+   "journal": "J Cardiovasc Magn Reson",
+   "title": "Clinical use of cardiovascular magnetic resonance-defined synthetic extracellular volume fraction",
+   "role": "Senior author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39638662",
+   "doi": "10.1016/j.diii.2024.11.005",
+   "year": 2025,
+   "journal": "Diagn Interv Imaging",
+   "title": "Combining photon-counting coronary CT and artificial intelligence to detect coronary artery stenosis",
+   "role": "Senior author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Coronary CT & plaque",
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "39847728",
+   "doi": "10.1097/RLI.0000000000001154",
+   "year": 2025,
+   "journal": "Invest Radiol",
+   "title": "Gadopiclenol Enables Reduced Gadolinium Dose While Maintaining Quality of Pulmonary Arterial Enhancement for Pulmonary MRA: An Opportunity for Improved Safety and Sustainability",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "40300917",
+   "doi": "10.1016/j.jcct.2025.04.008",
+   "year": 2025,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Key advances in cardiac computed tomography: A review of the most relevant studies published in 2024 on coronary and structural heart disease",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "40268353",
+   "doi": "10.1016/j.ccl.2025.01.001",
+   "year": 2025,
+   "journal": "Cardiol Clin",
+   "title": "MR Angiography for Aortic Diseases",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "also_in": [
+    "Magn Reson Imaging Clin N Am"
+   ],
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "40463546",
+   "doi": "10.1101/2025.05.15.25327467",
+   "year": 2025,
+   "journal": "medRxiv",
+   "title": "Multimodal Characterization of High-risk PH-HFpEF phenogroup with Right Ventricular Dysfunction: Vascular Mechanics and Myocardial Transcriptomics",
+   "role": "Co-author",
+   "type": "Preprint",
+   "topics": [
+    "Aorta & vascular",
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "41047294",
+   "doi": "10.1016/j.jcct.2025.09.008",
+   "year": 2025,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Optimizing contrast administration in pediatric cardiovascular CT: Safety and technique",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "40027904",
+   "doi": "10.1016/j.case.2024.11.002",
+   "year": 2025,
+   "journal": "CASE (Phila)",
+   "title": "Parachute-Like Mitral Valve and Associated Congenital Abnormalities Diagnosed With Multimodality Imaging",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37932525",
+   "doi": "10.1007/s00246-023-03323-6",
+   "year": 2024,
+   "journal": "Pediatr Cardiol",
+   "title": "\"From Vision to Reality: Virtual Reality's Impact on Baffle Planning in Congenital Heart Disease\"",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39488353",
+   "doi": "10.1016/j.jacr.2024.08.021",
+   "year": 2024,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Nonvariceal Upper Gastrointestinal Bleeding: 2024 Update",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "38823949",
+   "doi": "10.1016/j.jacr.2024.02.028",
+   "year": 2024,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Pulmonary Arteriovenous Malformation (PAVM): 2023 Update",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "38823950",
+   "doi": "10.1016/j.jacr.2024.02.027",
+   "year": 2024,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Screening for Abdominal Aortic Aneurysm",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "38553186",
+   "doi": "10.1016/j.rcl.2024.02.001",
+   "year": 2024,
+   "journal": "Radiol Clin North Am",
+   "title": "Advances in Cardiovascular Imaging",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "38843116",
+   "doi": "10.1164/rccm.202310-1825OC",
+   "year": 2024,
+   "journal": "Am J Respir Crit Care Med",
+   "title": "Association of Ground-Glass Opacities with Systemic Inflammation and Progression of Emphysema",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "38553183",
+   "doi": "10.1016/j.rcl.2024.01.001",
+   "year": 2024,
+   "journal": "Radiol Clin North Am",
+   "title": "Computed Tomography Angiography for Aortic Diseases",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "39042362",
+   "doi": "10.1002/mp.17315",
+   "year": 2024,
+   "journal": "Med Phys",
+   "title": "Development and first implementation of a novel multi-modality cardiac motion and dosimetry phantom for radiotherapy applications",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "39503859",
+   "doi": "10.1007/s00247-024-06086-1",
+   "year": 2024,
+   "journal": "Pediatr Radiol",
+   "title": "Myocardial deformation in multisystem inflammatory syndrome in children: layer-specific cardiac MRI insights from a pediatric cohort",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37541826",
+   "doi": "10.1016/j.acra.2023.07.008",
+   "year": 2024,
+   "journal": "Acad Radiol",
+   "title": "Optimizing Deep Learning for Cardiac MRI Segmentation: The Impact of Automated Slice Range Classification",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "38553180",
+   "doi": "10.1016/j.rcl.2023.12.002",
+   "year": 2024,
+   "journal": "Radiol Clin North Am",
+   "title": "Role of Radiology in Assessment of Postoperative Complications of Heart Transplantation",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Structural heart & devices"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "39276713",
+   "doi": "10.1016/j.jvc.2024.08.006",
+   "year": 2024,
+   "journal": "J Vet Cardiol",
+   "title": "Ruptured left sinus of Valsalva aneurysm into the left atrium in a dog",
+   "role": "Senior author",
+   "type": "Case report",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "38712920",
+   "doi": "10.1097/RTI.0000000000000788",
+   "year": 2024,
+   "journal": "J Thorac Imaging",
+   "title": "Spatial Resolution Fidelity Comparison Between Energy Integrating and Deep Silicon Photon Counting CT: Implications for Pulmonary Imaging",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "38177034",
+   "doi": "10.1016/j.acra.2023.12.029",
+   "year": 2024,
+   "journal": "Acad Radiol",
+   "title": "Utilizing Artificial Intelligence-Based Deformable Registration for Global and Layer-Specific Cardiac MRI Strain Analysis in Healthy Children and Young Adults",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "38530051",
+   "doi": "10.1513/AnnalsATS.202304-383OC",
+   "year": 2024,
+   "journal": "Ann Am Thorac Soc",
+   "title": "Vessel and Airway Characteristics in One-Year Computed Tomography-defined Rapid Emphysema Progression: SPIROMICS",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37693205",
+   "doi": "10.1148/ryct.220312",
+   "year": 2023,
+   "journal": "Radiol Cardiothorac Imaging",
+   "title": "ComBat Harmonization of Myocardial Radiomic Features Sensitive to Cardiac MRI Acquisition Parameters",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37015851",
+   "doi": "10.1016/j.jcct.2023.03.006",
+   "year": 2023,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Contemporary cardiovascular computed tomography (CCT) training: Serial surveys of the international CCT community by the Fellow and Resident Leaders of the Society of Cardiovascular Computed Tomography (SCCT) Committee (FiRST) and SCCT Future Leaders Program (FLP)",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37404796",
+   "doi": "10.1148/ryct.220302",
+   "year": 2023,
+   "journal": "Radiol Cardiothorac Imaging",
+   "title": "Duplicated Internal Jugular and Innominate Vein: Unreported Association",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "36759166",
+   "doi": "10.1152/japplphysiol.00286.2022",
+   "year": 2023,
+   "journal": "J Appl Physiol (1985)",
+   "title": "Imaging-based assessment of lung function in a population cooking indoors with biomass fuel: a pilot study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37747719",
+   "doi": "10.1001/jamainternmed.2023.3317",
+   "year": 2023,
+   "journal": "JAMA Intern Med",
+   "title": "Incidental Coronary Artery Calcium on Chest CT in Persons Without Known Atherosclerotic Cardiovascular Disease",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "36978736",
+   "doi": "10.3390/bioengineering10030345",
+   "year": 2023,
+   "journal": "Bioengineering (Basel)",
+   "title": "Joint Cardiac T1 Mapping and Cardiac Cine Using Manifold Modeling",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37414474",
+   "doi": "10.1016/j.mric.2023.04.007",
+   "year": 2023,
+   "journal": "Magn Reson Imaging Clin N Am",
+   "title": "MR Angiography: Contrast-Enhanced Acquisition Techniques",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "37414476",
+   "doi": "10.1016/j.mric.2023.05.001",
+   "year": 2023,
+   "journal": "Magn Reson Imaging Clin N Am",
+   "title": "MR Angiography: Current State and Future Directions",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "37341181",
+   "doi": "10.2214/AJR.23.29340",
+   "year": 2023,
+   "journal": "AJR Am J Roentgenol",
+   "title": "MRA as the Preferred Test for Pulmonary Embolism During the Iodinated Contrast Media Shortage of 2022: A Single-Center Experience",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "36707189",
+   "doi": "10.1016/S2589-7500(22)00232-1",
+   "year": 2023,
+   "journal": "Lancet Digit Health",
+   "title": "Predicting severe chronic obstructive pulmonary disease exacerbations using quantitative CT: a retrospective model development and external validation study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "36934047",
+   "doi": "10.1016/j.jcct.2023.03.001",
+   "year": 2023,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "The journal of cardiovascular computed tomography: A year in review: 2022",
+   "role": "Co-author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "36436962",
+   "doi": "10.1016/j.jacr.2022.09.004",
+   "year": 2022,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Imaging of Deep Inferior Epigastric Arteries for Surgical Planning (Breast Reconstruction Surgery): 2022 Update",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Aorta & vascular"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "36436963",
+   "doi": "10.1016/j.jacr.2022.09.002",
+   "year": 2022,
+   "journal": "J Am Coll Radiol",
+   "title": "ACR Appropriateness Criteria® Lower Extremity Arterial Claudication-Imaging Assessment for Revascularization: 2022 Update",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "34874205",
+   "doi": "10.1148/radiol.212603",
+   "year": 2022,
+   "journal": "Radiology",
+   "title": "Cardiac CT for Acute Chest Pain",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35436187",
+   "doi": "10.1109/TMI.2022.3168559",
+   "year": 2022,
+   "journal": "IEEE Trans Med Imaging",
+   "title": "Dynamic Imaging Using Deep Bi-Linear Unsupervised Representation (DEBLUR)",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35963780",
+   "doi": "10.1016/j.resinv.2022.06.011",
+   "year": 2022,
+   "journal": "Respir Investig",
+   "title": "E-cigarette or vaping product use-associated lung injury: A review of clinico-radio-pathological characteristics",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34483066",
+   "doi": "10.1016/j.jcct.2021.08.002",
+   "year": 2022,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "Left ventricular assist device pseudo-thrombosis due to use of metal artifact reduction algorithm on cardiac CT",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35182917",
+   "doi": "10.1016/j.ajem.2022.01.064",
+   "year": 2022,
+   "journal": "Am J Emerg Med",
+   "title": "Prevalence and significance of incidental findings on computed tomography pulmonary angiograms: A retrospective cohort study",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35938411",
+   "doi": "10.1161/CIRCIMAGING.122.014380",
+   "year": 2022,
+   "journal": "Circ Cardiovasc Imaging",
+   "title": "Pulmonary Blood Volume Among Older Adults in the Community: The MESA Lung Study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35289657",
+   "doi": "10.1148/radiol.212170",
+   "year": 2022,
+   "journal": "Radiology",
+   "title": "Quantitative Chest CT Assessment of Small Airways Disease in Post-Acute SARS-CoV-2 Infection",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "35370125",
+   "doi": "10.1016/j.jcct.2022.03.004",
+   "year": 2022,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "The Journal of cardiovascular computed tomography: A year in review 2021",
+   "role": "Co-author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": true,
+   "guideline": false
+  },
+  {
+   "pmid": "35816534",
+   "doi": "10.1109/TMI.2022.3189905",
+   "year": 2022,
+   "journal": "IEEE Trans Med Imaging",
+   "title": "Variational Manifold Learning From Incomplete Data: Application to Multislice Dynamic MRI",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33892397",
+   "doi": "10.1016/j.clinimag.2021.03.038",
+   "year": 2021,
+   "journal": "Clin Imaging",
+   "title": "\"Multimodality imaging of the extrapleural space lesions\"",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33778658",
+   "doi": "10.1148/ryct.2020200480",
+   "year": 2021,
+   "journal": "Radiol Cardiothorac Imaging",
+   "title": "2020 SCCT Guideline for Training Cardiology and Radiology Trainees as Independent Practitioners (Level II) and Advanced Practitioners (Level III) in Cardiovascular Computed Tomography: A Statement from the Society of Cardiovascular Computed Tomography",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "also_in": [
+    "JACC Cardiovasc Imaging",
+    "J Cardiovasc Comput Tomogr"
+   ],
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "34317579",
+   "doi": "10.1016/j.jaccas.2021.02.012",
+   "year": 2021,
+   "journal": "JACC Case Rep",
+   "title": "Anomalous Left Anterior Descending Coronary Artery With Retroaortic Left Circumflex Artery: A Novel Coronary Pattern",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Coronary CT & plaque",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34166081",
+   "doi": "10.1152/japplphysiol.00147.2021",
+   "year": 2021,
+   "journal": "J Appl Physiol (1985)",
+   "title": "Case Studies in Physiology: Temporal variations of the lung parenchyma and vasculature in asymptomatic COVID-19 pneumonia: a multispectral CT assessment",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular",
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33598362",
+   "doi": "10.25259/JCIS_229_2020",
+   "year": 2021,
+   "journal": "J Clin Imaging Sci",
+   "title": "Current Endovascular Treatment Options in Acute Pulmonary Embolism",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34336134",
+   "doi": "10.1109/isbi48211.2021.9433839",
+   "year": 2021,
+   "journal": "Proc IEEE Int Symp Biomed Imaging",
+   "title": "DEEP GENERATIVE STORM MODEL FOR DYNAMIC IMAGING",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34691363",
+   "doi": "10.1109/isbi48211.2021.9433882",
+   "year": 2021,
+   "journal": "Proc IEEE Int Symp Biomed Imaging",
+   "title": "DYNAMIC IMAGING USING DEEP BILINEAR UNSUPERVISED LEARNING (DEBLUR)",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33720831",
+   "doi": "10.1109/TMI.2021.3065948",
+   "year": 2021,
+   "journal": "IEEE Trans Med Imaging",
+   "title": "Dynamic Imaging Using a Deep Generative SToRM (Gen-SToRM) Model",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32725603",
+   "doi": "10.1007/s10140-020-01826-w",
+   "year": 2021,
+   "journal": "Emerg Radiol",
+   "title": "Imaging primer for CT angiography in peripheral vascular trauma",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33718766",
+   "doi": "10.1259/bjro.20200043",
+   "year": 2021,
+   "journal": "BJR Open",
+   "title": "Quantitative CT imaging and advanced visualization methods: potential application in novel coronavirus disease 2019 (COVID-19) pneumonia",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33925262",
+   "doi": "10.3390/jcm10091921",
+   "year": 2021,
+   "journal": "J Clin Med",
+   "title": "Radiomics Detection of Pulmonary Hypertension via Texture-Based Assessments of Cardiac MRI: A Machine-Learning Model Comparison-Cardiac MRI Radiomics in Pulmonary Hypertension",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI",
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34135418",
+   "doi": "10.1038/s41598-021-92155-6",
+   "year": 2021,
+   "journal": "Sci Rep",
+   "title": "Radiomics side experiments and DAFIT approach in identifying pulmonary hypertension using Cardiac MRI derived radiomics based machine learning models",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Cardiac MRI",
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "34500146",
+   "doi": "10.1016/j.clinimag.2021.08.027",
+   "year": 2021,
+   "journal": "Clin Imaging",
+   "title": "Review of multi-modality imaging update and diagnostic work up of Takotsubo cardiomyopathy",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33926854",
+   "doi": "10.1016/j.jcct.2021.03.010",
+   "year": 2021,
+   "journal": "J Cardiovasc Comput Tomogr",
+   "title": "The role of cardiovascular CT in occupational health assessment for coronary heart disease: An expert consensus document from the Society of Cardiovascular Computed Tomography (SCCT)",
+   "role": "Co-author",
+   "type": "Guideline / consensus",
+   "topics": [
+    "Coronary CT & plaque"
+   ],
+   "large_team": true,
+   "selected": false,
+   "invited": false,
+   "guideline": true
+  },
+  {
+   "pmid": "33679078",
+   "doi": "10.4103/apc.APC_188_19",
+   "year": 2021,
+   "journal": "Ann Pediatr Cardiol",
+   "title": "Virtual modeling and interactive virtual reality display of unusual high-riding cervical aortic arch",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32884866",
+   "doi": "10.7759/cureus.9478",
+   "year": 2020,
+   "journal": "Cureus",
+   "title": "Atretic Double Aortic Arch: Imaging Appearance of a Rare Anomaly and Differentiation From Its Mimics",
+   "role": "Senior author",
+   "type": "Case report",
+   "topics": [
+    "Aorta & vascular",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33603956",
+   "doi": "10.1109/isbi45749.2020.9098382",
+   "year": 2020,
+   "journal": "Proc IEEE Int Symp Biomed Imaging",
+   "title": "DYNAMIC MRI USING DEEP MANIFOLD SELF-LEARNING",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32754392",
+   "doi": "10.7759/cureus.8851",
+   "year": 2020,
+   "journal": "Cureus",
+   "title": "Evaluation of Transcatheter Pulmonary Valve Endocarditis by Dual-Energy Computed Tomography",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33274118",
+   "doi": "10.25259/JCIS_168_2020",
+   "year": 2020,
+   "journal": "J Clin Imaging Sci",
+   "title": "Factors Affecting Radiation Dose in Computed Tomography Angiograms for Pulmonary Embolism: A Retrospective Cohort Study",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32681236",
+   "doi": "10.1007/s00247-020-04758-2",
+   "year": 2020,
+   "journal": "Pediatr Radiol",
+   "title": "Four-dimensional virtual reality cine cardiac models using free open-source software",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32746136",
+   "doi": "10.1109/TMI.2020.3008329",
+   "year": 2020,
+   "journal": "IEEE Trans Med Imaging",
+   "title": "Free-Breathing and Ungated Dynamic MRI Using Navigator-Less Spiral SToRM",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "33408959",
+   "doi": "10.25259/JCIS_196_2020",
+   "year": 2020,
+   "journal": "J Clin Imaging Sci",
+   "title": "Imaging in Pulsatile Tinnitus: Case Based Review",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32758014",
+   "doi": "10.1259/bjr.20200538",
+   "year": 2020,
+   "journal": "Br J Radiol",
+   "title": "Imaging of COVID-19 pneumonia: Patterns, pathogenesis, and advances",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32198657",
+   "doi": "10.1186/s13244-020-00855-w",
+   "year": 2020,
+   "journal": "Insights Imaging",
+   "title": "Imaging of the aortic root on high-pitch non-gated and ECG-gated CT: awareness is the key!",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": true,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32233652",
+   "doi": "10.1161/CIRCOUTCOMES.120.006560",
+   "year": 2020,
+   "journal": "Circ Cardiovasc Qual Outcomes",
+   "title": "Letter regarding \"Over-Testing for Suspected Pulmonary Embolism in American Emergency Departments: The Continuing Epidemic\"",
+   "role": "Senior author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31907225",
+   "doi": "10.1136/postgradmedj-2019-137031",
+   "year": 2020,
+   "journal": "Postgrad Med J",
+   "title": "Pulmonary embolism rule out: positivity and factors affecting the yield of CT angiography",
+   "role": "Senior author",
+   "type": "Original research",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31559161",
+   "doi": "10.21037/cdt.2018.09.15",
+   "year": 2019,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "CT and MR imaging of the upper extremity vasculature: pearls, pitfalls, and challenges",
+   "role": "Senior author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31818218",
+   "doi": "10.1161/JAHA.119.013660",
+   "year": 2019,
+   "journal": "J Am Heart Assoc",
+   "title": "Collaborations Between Cardiology and Radiology on the Development of Clinical Programs (Cardiac Imaging)",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32010576",
+   "doi": "10.21037/tlcr.2019.12.19",
+   "year": 2019,
+   "journal": "Transl Lung Cancer Res",
+   "title": "Differentiation of non-small cell lung cancer and histoplasmosis pulmonary nodules: insights from radiomics model performance compared with clinician observers",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Photon-counting & AI reconstruction",
+    "Lung & heart–lung"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "30801451",
+   "doi": "10.1097/RTI.0000000000000396",
+   "year": 2019,
+   "journal": "J Thorac Imaging",
+   "title": "Imaging Spectrum of Double-Outlet Right Ventricle on Multislice Computed Tomography",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "32733693",
+   "doi": "10.1088/2057-1976/ab1c1c",
+   "year": 2019,
+   "journal": "Biomed Phys Eng Express",
+   "title": "Magnetic Resonance Imaging of Contracting Ultrathin Cardiac Tissue",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31559155",
+   "doi": "10.21037/cdt.2018.09.06",
+   "year": 2019,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "Mesenteric ischemia: what the radiologist needs to know",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31478803",
+   "doi": "10.1148/radiol.2019190712",
+   "year": 2019,
+   "journal": "Radiology",
+   "title": "Post Transcatheter Mitral Valve-In-Valve Repair Cardiac Pseudoaneurysm",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31559159",
+   "doi": "10.21037/cdt.2018.10.03",
+   "year": 2019,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "Preoperative cross-sectional mapping for deep inferior epigastric and profunda artery perforator flaps",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Cardiac MRI",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "30787197",
+   "doi": "10.1136/postgradmedj-2019-136452",
+   "year": 2019,
+   "journal": "Postgrad Med J",
+   "title": "Pulmonary embolism imaging: when is it too much?",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "31559152",
+   "doi": "10.21037/cdt.2019.06.07",
+   "year": 2019,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "Vascular magnetic resonance angiography techniques",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Cardiac MRI",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "29284603",
+   "doi": "10.3174/ajnr.A5492",
+   "year": 2018,
+   "journal": "AJNR Am J Neuroradiol",
+   "title": "Cerebrovascular Manifestations of Neurosarcoidosis: An Underrecognized Aspect of the Imaging Spectrum",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "29850417",
+   "doi": "10.21037/cdt.2017.10.15",
+   "year": 2018,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "Congenital anomalies of the aortic arch",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular",
+    "Congenital heart"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "30093481",
+   "doi": "10.3174/ajnr.A5758",
+   "year": 2018,
+   "journal": "AJNR Am J Neuroradiol",
+   "title": "Reply",
+   "role": "First author",
+   "type": "Editorial / commentary",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "29928863",
+   "doi": "10.1016/j.amjmed.2018.05.029",
+   "year": 2018,
+   "journal": "Am J Med",
+   "title": "Use of Statins for Primary Prevention: Selection of Risk Threshold and Implications Across Race and Gender",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "28078377",
+   "doi": "10.1007/s00270-017-1572-x",
+   "year": 2017,
+   "journal": "Cardiovasc Intervent Radiol",
+   "title": "Advances in Imaging and Management Trends of Traumatic Aortic Injuries",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "29025722",
+   "doi": "10.3174/ajnr.A5412",
+   "year": 2017,
+   "journal": "AJNR Am J Neuroradiol",
+   "title": "Blunt Cerebrovascular Injuries: Advances in Screening, Imaging, and Management Trends",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "28176279",
+   "doi": "10.1007/s11886-017-0815-4",
+   "year": 2017,
+   "journal": "Curr Cardiol Rep",
+   "title": "Comparison of Echocardiography, Cardiac Magnetic Resonance, and Computed Tomographic Imaging for the Evaluation of Left Ventricular Myocardial Function: Part 1 (Global Assessment)",
+   "role": "Co-author",
+   "type": "Review",
+   "topics": [
+    "Cardiac MRI"
+   ],
+   "large_team": false,
+   "also_in": [
+    "Curr Cardiol Rep"
+   ],
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "27785936",
+   "doi": "10.1259/bjr.20160412",
+   "year": 2017,
+   "journal": "Br J Radiol",
+   "title": "MDCT imaging of the stomach: advances and applications",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26949062",
+   "doi": "10.1067/j.cpradiol.2016.01.002",
+   "year": 2017,
+   "journal": "Curr Probl Diagn Radiol",
+   "title": "Upper Extremity Runoff: Pearls and Pitfalls in Computed Tomography Angiography and Magnetic Resonance Angiography",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Cardiac MRI",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "27144210",
+   "doi": "10.14309/crj.2016.55",
+   "year": 2016,
+   "journal": "ACG Case Rep J",
+   "title": "Abdominal Skin Rash After TACE Due to Non-Target Embolization of Hepatic Falciform Artery",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": null,
+   "doi": null,
+   "year": 2016,
+   "journal": "Indian J Neurotrauma",
+   "title": "Bilateral Traumatic Basal Ganglia Hemorrhage Associated with Diffuse Axonal Injury: A Report on Two New Cases and Review of Existing Literature",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "27900325",
+   "doi": "10.12998/wjcc.v4.i11.364",
+   "year": 2016,
+   "journal": "World J Clin Cases",
+   "title": "Giant idiopathic renal arteriovenous fistula managed by coils and amplatzer device: Case report and literature review",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Structural heart & devices",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26187420",
+   "doi": "10.1007/s12350-015-0219-z",
+   "year": 2016,
+   "journal": "J Nucl Cardiol",
+   "title": "Utility of multimodality imaging in diagnosis and follow-up of aortitis",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "25539691",
+   "doi": "10.1007/s00464-014-4021-9",
+   "year": 2015,
+   "journal": "Surg Endosc",
+   "title": "Early post-operative weight loss after laparoscopic sleeve gastrectomy correlates with the volume of the excised stomach and not with that of the sleeve! Preliminary data from a multi-detector computed tomography-based study",
+   "role": "Co-author",
+   "type": "Original research",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26572938",
+   "doi": "10.12659/ajcr.895164",
+   "year": 2015,
+   "journal": "Am J Case Rep",
+   "title": "Gastrointestinal Bleeding Secondary to Calciphylaxis",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26210640",
+   "doi": "10.1016/j.amjmed.2015.07.007",
+   "year": 2015,
+   "journal": "Am J Med",
+   "title": "Insidious: Takayasu Arteritis",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26251355",
+   "doi": "10.1136/postgradmedj-2014-133178",
+   "year": 2015,
+   "journal": "Postgrad Med J",
+   "title": "Modern imaging techniques: applications in the management of acute aortic pathologies",
+   "role": "First author",
+   "type": "Review",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "26240737",
+   "doi": "10.4103/1995-705X.159225",
+   "year": 2015,
+   "journal": "Heart Views",
+   "title": "Symptomatic Coronary Cameral Fistula",
+   "role": "First author",
+   "type": "Case report",
+   "topics": [
+    "Coronary CT & plaque",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "25984454",
+   "doi": "10.3978/j.issn.2223-3652.2015.01.04",
+   "year": 2015,
+   "journal": "Cardiovasc Diagn Ther",
+   "title": "Traumatic right atrial pseudoaneurysm",
+   "role": "First author",
+   "type": "Original research",
+   "topics": [
+    "Structural heart & devices",
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "24757097",
+   "doi": "10.1093/qjmed/hcu089",
+   "year": 2015,
+   "journal": "QJM",
+   "title": "Vascular manifestations and post-treatment changes of epidermal nevus syndrome",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Aorta & vascular"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  },
+  {
+   "pmid": "23405544",
+   "doi": null,
+   "year": 2012,
+   "journal": "J Assoc Physicians India",
+   "title": "Eosinophilic ascites. A rare presentation of eosinophilic gastroenteritis",
+   "role": "Co-author",
+   "type": "Case report",
+   "topics": [
+    "Other imaging"
+   ],
+   "large_team": false,
+   "selected": false,
+   "invited": false,
+   "guideline": false
+  }
+ ],
+ "books": [
+  {
+   "year": 2024,
+   "title": "Advances and Innovations in Cardiovascular Imaging",
+   "series": "Radiologic Clinics of North America",
+   "publisher": "Elsevier",
+   "role": "Guest editor"
+  },
+  {
+   "year": 2023,
+   "title": "MR Angiography: From Head to Toe",
+   "series": "Magnetic Resonance Imaging Clinics of North America",
+   "publisher": "Elsevier",
+   "role": "Guest editor"
+  },
+  {
+   "year": 2021,
+   "title": "SCCT Cardiovascular CT Board Preparation Book, 4th edition",
+   "series": "Society of Cardiovascular Computed Tomography",
+   "publisher": "",
+   "role": "Associate editor"
+  }
+ ],
+ "chapters": [
+  {
+   "year": 2022,
+   "title": "Cerebrovascular complications of brain tumors",
+   "book": "Handbook of Neuro-Oncology Neuroimaging, 2nd ed. (Academic Press)"
+  },
+  {
+   "year": 2022,
+   "title": "Pulmonary infections",
+   "book": "Sutton's Textbook of Radiology, 8th ed. (Elsevier)"
+  },
+  {
+   "year": 2022,
+   "title": "Imaging of the diseases of the airway: collapse and consolidation",
+   "book": "Sutton's Textbook of Radiology, 8th ed. (Elsevier)"
+  },
+  {
+   "year": 2019,
+   "title": "Imaging anatomy of the heart and thoracic great vessels",
+   "book": "Problem Solving in Chest Imaging (Elsevier)"
+  },
+  {
+   "year": 2016,
+   "title": "Cerebrovascular complications of brain tumors",
+   "book": "Handbook of Neuro-Oncology Neuroimaging (Academic Press)"
+  },
+  {
+   "year": 2015,
+   "title": "It's not just the tumor: CNS paraneoplastic syndromes and cerebrovascular complications of cancers",
+   "book": "Brain Tumor Imaging (Thieme)"
+  }
+ ]
+}

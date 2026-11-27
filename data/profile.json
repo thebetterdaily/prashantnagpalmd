@@ -1,0 +1,352 @@
+{
+ "name": "Prashant Nagpal",
+ "credentials": "MD, FSCCT",
+ "role": "Cardiovascular radiologist",
+ "place": "Madison, Wisconsin",
+ "email": "hello@prashantnagpalmd.com",
+ "links": {
+  "scholar": "https://scholar.google.com/citations?user=OMbhBiAAAAAJ",
+  "orcid": "https://orcid.org/0000-0003-2347-034X",
+  "pubmed": "https://pubmed.ncbi.nlm.nih.gov/?term=Nagpal+Prashant%5BFull+Author+Name%5D&sort=date",
+  "x": "https://x.com/pnagpalMD",
+  "linkedin": "https://www.linkedin.com/in/prashant-nagpal-33934259",
+  "youtube": "https://www.youtube.com/@thebetterdailyshow"
+ },
+ "metrics": {
+  "citations": 2930,
+  "h_index": 28,
+  "i10": 72,
+  "as_of": "November 2026"
+ },
+ "appointments": [
+  {
+   "years": "2025–present",
+   "title": "Professor of Radiology",
+   "org": "University of Wisconsin–Madison School of Medicine and Public Health"
+  },
+  {
+   "years": "2021–present",
+   "title": "Section Chief, Cardiovascular Imaging",
+   "org": "University of Wisconsin–Madison"
+  },
+  {
+   "years": "2024–present",
+   "title": "Co-Director, Clinical 3D Lab and RADIUS Medical Image Analysis Core",
+   "org": "University of Wisconsin–Madison"
+  },
+  {
+   "years": "2021–present",
+   "title": "Fellowship Director, MRI",
+   "org": "University of Wisconsin–Madison"
+  },
+  {
+   "years": "2025–present",
+   "title": "Fellowship Director, Advanced Cardiovascular Imaging",
+   "org": "University of Wisconsin–Madison"
+  },
+  {
+   "years": "2021–2025",
+   "title": "Associate Professor of Radiology",
+   "org": "University of Wisconsin–Madison"
+  },
+  {
+   "years": "2018–2021",
+   "title": "Assistant Professor of Radiology; Director, Cardiac Imaging",
+   "org": "University of Iowa Carver College of Medicine"
+  },
+  {
+   "years": "2019–2021",
+   "title": "Director (Research), Radiology Residency",
+   "org": "University of Iowa Hospitals and Clinics"
+  },
+  {
+   "years": "2020–2021",
+   "title": "Director, Advanced Imaging and Post-processing Laboratory",
+   "org": "University of Iowa Hospitals and Clinics"
+  },
+  {
+   "years": "2011–2012",
+   "title": "Instructor, Radiology",
+   "org": "Maulana Azad Medical College, Delhi University"
+  }
+ ],
+ "training": [
+  {
+   "years": "2013–2014",
+   "title": "Fellowship, Cardiovascular Imaging",
+   "org": "Brigham and Women's Hospital, Harvard Medical School"
+  },
+  {
+   "years": "2015–2018",
+   "title": "Residency, Diagnostic Radiology",
+   "org": "University of Iowa Hospitals and Clinics"
+  },
+  {
+   "years": "2014–2015",
+   "title": "Internship, Internal Medicine",
+   "org": "Westchester Medical Center, New York Medical College"
+  },
+  {
+   "years": "2008–2011",
+   "title": "MD, Radiology",
+   "org": "Maulana Azad Medical College, Delhi University"
+  },
+  {
+   "years": "2002–2006",
+   "title": "MBBS",
+   "org": "University College of Medical Sciences, Delhi University"
+  }
+ ],
+ "certifications": [
+  "American Board of Radiology",
+  "Certification Board of Cardiovascular Computed Tomography (CBCCT)",
+  "Certification Board of Cardiovascular Magnetic Resonance (CBCMR)",
+  "Certification Board of Nuclear Cardiology (CBNC)",
+  "Level III, Cardiac MRI (Society for Cardiovascular Magnetic Resonance)",
+  "Fellow, Society of Cardiovascular Computed Tomography (FSCCT)"
+ ],
+ "honors": [
+  {
+   "year": 2026,
+   "title": "Most Cited Paper Award, Cardiovascular Diagnosis and Therapy"
+  },
+  {
+   "year": 2026,
+   "title": "Bronze Award, ARRS Annual Meeting (mentored educational exhibit on phase-contrast cardiac MRI in congenital heart disease)"
+  },
+  {
+   "year": 2025,
+   "title": "Gold Medal, American Roentgen Ray Society Annual Meeting (mentored presentation on post-LAA closure cardiac CT)"
+  },
+  {
+   "year": 2024,
+   "title": "Medical Student Teaching Award, Department of Radiology, UW–Madison"
+  },
+  {
+   "year": 2021,
+   "title": "Society of Cardiovascular CT Future Leaders Program (2021–2023)"
+  },
+  {
+   "year": 2021,
+   "title": "Red Apple Award for Medical Student Education, University of Iowa"
+  },
+  {
+   "year": 2020,
+   "title": "Krabbenhoft Award for Excellence in Teaching, University of Iowa Carver College of Medicine"
+  },
+  {
+   "year": 2019,
+   "title": "Best Teaching Faculty Award, Department of Radiology, University of Iowa"
+  },
+  {
+   "year": 2019,
+   "title": "Council of Early Career Investigators in Imaging, Academy for Radiology & Biomedical Imaging Research"
+  },
+  {
+   "year": 2018,
+   "title": "Young Investigator Award (Bronze Medal), MALT, Uppsala, Sweden"
+  },
+  {
+   "year": 2018,
+   "title": "Best Resident Educator Award, University of Iowa"
+  },
+  {
+   "year": 2016,
+   "title": "Certificate of Merit, RSNA Annual Meeting"
+  },
+  {
+   "year": 2011,
+   "title": "Dr. Dilip Kak Memorial Award for Best Research Thesis, Maulana Azad Medical College"
+  }
+ ],
+ "grants": [
+  {
+   "years": "2026–2028",
+   "title": "NASCI Educational Grant (fellow-led cardiovascular imaging education project)",
+   "sponsor": "North American Society for Cardiovascular Imaging",
+   "role": "Faculty mentor"
+  },
+  {
+   "years": "2021–2026",
+   "title": "Reducing cardiac toxicity with deep learning and MRI-guided radiation therapy",
+   "sponsor": "NIH/NHLBI R01HL153720",
+   "role": "Co-investigator"
+  },
+  {
+   "years": "2022–2026",
+   "title": "Novel computational framework for free-breathing and ungated dynamic MRI",
+   "sponsor": "NIH (subaward)",
+   "role": "Site PI"
+  },
+  {
+   "years": "2022–2023",
+   "title": "Clinical feasibility and evaluation of silicon photon-counting CT",
+   "sponsor": "Industry-sponsored research agreement",
+   "role": "Co-investigator"
+  },
+  {
+   "years": "2022–2023",
+   "title": "Comprehensive assessment of aortic coarctation and its treatment",
+   "sponsor": "NIH UL1TR002373",
+   "role": "Co-investigator"
+  },
+  {
+   "years": "2019–2022",
+   "title": "SPIROMICS II: biological underpinnings of COPD heterogeneity and progression",
+   "sponsor": "NIH U01HL137880",
+   "role": "Co-investigator"
+  },
+  {
+   "years": "2019–2021",
+   "title": "Functional CT assessment of pulmonary arterial dysfunction in smoking-associated emphysema",
+   "sponsor": "NIH R01HL130883",
+   "role": "Co-investigator, clinical imaging lead"
+  },
+  {
+   "years": "2019–2021",
+   "title": "Cardiovascular and pulmonary effects of electronic cigarettes in young adults",
+   "sponsor": "ICTS, University of Iowa",
+   "role": "Co-investigator, cardiac imaging lead"
+  },
+  {
+   "years": "2020–2021",
+   "title": "Cardiac MRI feature-tracking strain in patients with lung disease",
+   "sponsor": "Carver College of Medicine",
+   "role": "PI"
+  },
+  {
+   "years": "2019–2021",
+   "title": "Novel computational framework for free-breathing and ungated dynamic MRI",
+   "sponsor": "NIH R01EB019961",
+   "role": "Co-investigator"
+  },
+  {
+   "years": "2018–2019",
+   "title": "Free-breathing self-gated 3D cardiac MRI with manifold reconstruction",
+   "sponsor": "RSNA Research Seed Grant",
+   "role": "PI"
+  }
+ ],
+ "research_roles": [
+  "Co-author, 2020 SCCT Guideline for Training Cardiology and Radiology Trainees as Independent (Level II) and Advanced (Level III) Practitioners in Cardiovascular CT",
+  "Co-author, SCCT expert consensus on cardiovascular CT in occupational health assessment (2021)",
+  "Writing group, SCCT guideline update on CCTA performance and acquisition (in progress)",
+  "Site co-PI, CONFIRM2 registry (AI-quantitative coronary CTA)",
+  "Site co-PI, DECIDE registry (CT-FFR and plaque analysis)"
+ ],
+ "editorial": [
+  {
+   "years": "current",
+   "title": "Associate Editor, Journal of Cardiovascular Computed Tomography (JCCT)"
+  },
+  {
+   "years": "current",
+   "title": "Host, JCCT Pulse podcast"
+  },
+  {
+   "years": "2023–2024",
+   "title": "Guest Editor, Radiologic Clinics of North America (Advances in Cardiovascular Imaging)"
+  },
+  {
+   "years": "2022–2023",
+   "title": "Guest Editor, MRI Clinics of North America (MR Angiography)"
+  },
+  {
+   "years": "2021–2026",
+   "title": "Associate Editor, Journal of Computer Assisted Tomography"
+  },
+  {
+   "years": "2020–2026",
+   "title": "Associate Editor, European Heart Journal – Case Reports"
+  },
+  {
+   "years": "2020–2021",
+   "title": "Associate Editor, SCCT Cardiovascular CT Board Preparation Book, 4th edition"
+  }
+ ],
+ "reviewer_for": [
+  "Radiology",
+  "Radiology: Cardiothoracic Imaging",
+  "RadioGraphics",
+  "Journal of Cardiovascular Computed Tomography",
+  "Circulation: Cardiovascular Imaging",
+  "JACC: Case Reports",
+  "NEJM AI",
+  "International Journal of Cardiovascular Imaging",
+  "Journal of Thoracic Imaging",
+  "Journal of Computer Assisted Tomography",
+  "European Heart Journal – Case Reports",
+  "BMJ Case Reports",
+  "Insights into Imaging",
+  "Cardiovascular and Interventional Radiology",
+  "Heart & Lung",
+  "Medicine",
+  "Cardiovascular Diagnosis and Therapy",
+  "Journal of Imaging",
+  "PLOS ONE",
+  "Postgraduate Medical Journal",
+  "Journal of Magnetic Resonance Imaging",
+  "Acta Radiologica",
+  "Current Problems in Diagnostic Radiology",
+  "Indian Journal of Radiology and Imaging",
+  "Surgical and Radiologic Anatomy"
+ ],
+ "societies": [
+  {
+   "years": "2025–present",
+   "title": "Co-Chair, SCCT Cardiac CT Board Review course"
+  },
+  {
+   "years": "2021–present",
+   "title": "Member, ACR Appropriateness Criteria Vascular Imaging Panel (American College of Radiology)"
+  },
+  {
+   "years": "2024–present",
+   "title": "Education Committee, Society of Cardiovascular Computed Tomography"
+  },
+  {
+   "years": "2024–present",
+   "title": "Education Committee, North American Society for Cardiovascular Imaging"
+  },
+  {
+   "years": "2020–present",
+   "title": "Level II Cardiovascular CT Case Files subcommittee, SCCT"
+  },
+  {
+   "years": "2019–2023",
+   "title": "Online Education Taskforce, SCCT"
+  },
+  {
+   "years": "2017–2019",
+   "title": "Secretary, Fellow and Resident Leaders of SCCT (FiRST)"
+  }
+ ],
+ "memberships": [
+  "RSNA",
+  "NASCI",
+  "SCCT",
+  "ASNC",
+  "IACI",
+  "American Heart Association",
+  "American College of Radiology"
+ ],
+ "review_summary": "About 180 manuscript reviews for more than 25 journals since 2014, counted from journal confirmation emails.",
+ "conference_review": [
+  {
+   "years": "2017–present",
+   "title": "Abstract reviewer, SCCT Annual Scientific Meeting"
+  },
+  {
+   "years": "2024–2026",
+   "title": "Judge, RSNA Science Poster Awards"
+  },
+  {
+   "years": "2025–present",
+   "title": "Reviewer, NASCI teaching files"
+  },
+  {
+   "years": "2022",
+   "title": "Grant reviewer, UW Institute for Clinical and Translational Research pilot awards"
+  }
+ ]
+}

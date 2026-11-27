@@ -1,0 +1,882 @@
+{
+ "invited": [
+  {
+   "year": 2027,
+   "title": "Gilles Lecturer, Department of Radiology",
+   "venue": "University of Iowa Carver College of Medicine",
+   "place": "Iowa City, IA",
+   "upcoming": true
+  },
+  {
+   "year": 2027,
+   "title": "Keynote, photon-counting CT in cardiac imaging; co-moderator, cardiac imaging scientific session",
+   "venue": "American Roentgen Ray Society (ARRS) Annual Meeting",
+   "place": "",
+   "upcoming": true
+  },
+  {
+   "year": 2027,
+   "title": "Faculty, photon-counting CT case review sessions",
+   "venue": "CT Protocol Optimization Workshop (CT-POW), UW–Madison",
+   "place": "Madison, WI",
+   "upcoming": true
+  },
+  {
+   "year": 2027,
+   "title": "Faculty, Hybrid Imaging Virtual Workshop",
+   "venue": "American Society of Nuclear Cardiology",
+   "place": "Virtual",
+   "upcoming": true
+  },
+  {
+   "year": 2027,
+   "title": "Program Director, Virtual CTA Academy",
+   "venue": "Society of Cardiovascular Computed Tomography",
+   "place": "Virtual",
+   "upcoming": true
+  },
+  {
+   "year": 2027,
+   "title": "Vision for the next decade: new frontiers in cardiac CT (international faculty)",
+   "venue": "Indian Radiological and Imaging Association (IRIA) 79th Annual Conference",
+   "place": "New Delhi, India",
+   "upcoming": true
+  },
+  {
+   "year": 2026,
+   "title": "Unlocking the future of CT: innovations transforming clinical practice (lunch-and-learn lecture)",
+   "venue": "RSNA Annual Meeting",
+   "place": "Chicago, IL"
+  },
+  {
+   "year": 2026,
+   "title": "Inflammatory cardiomyopathies and their mimics: a systematic imaging approach",
+   "venue": "North American Society for Cardiovascular Imaging (NASCI) Annual Meeting",
+   "place": "Denver, CO"
+  },
+  {
+   "year": 2026,
+   "title": "Mastering cardiac CT: essential fundamentals and emerging clinical frontiers",
+   "venue": "Online CME lecture series",
+   "place": "Virtual"
+  },
+  {
+   "year": 2026,
+   "title": "Clinical advantages of photon-counting CT",
+   "venue": "CT Protocol Optimization Workshop (CT-POW), UW–Madison",
+   "place": "Madison, WI"
+  },
+  {
+   "year": 2026,
+   "title": "Scan acquisition and protocols; course co-chair",
+   "venue": "SCCT Comprehensive Board Review and Update of Cardiovascular CT",
+   "place": "Virtual"
+  },
+  {
+   "year": 2026,
+   "title": "Atrial septal defects in the adult patient: the role of cardiac CT",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "San Diego, CA"
+  },
+  {
+   "year": 2026,
+   "title": "The future of cardiovascular imaging with photon-counting CT (symposium lecture); poster session moderator",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "San Diego, CA"
+  },
+  {
+   "year": 2026,
+   "title": "Multi-section applications of photon-counting CT",
+   "venue": "Spanish Society of Medical Radiology (SERAM) Congress",
+   "place": "Valencia, Spain"
+  },
+  {
+   "year": 2026,
+   "title": "Clinical experience with photon-counting CT (peer-to-peer session)",
+   "venue": "Hospital Universitario QuirónSalud",
+   "place": "Madrid, Spain"
+  },
+  {
+   "year": 2026,
+   "title": "Optimizing contrast in cardiovascular CT: safety, strategy and techniques",
+   "venue": "SCCT webinar",
+   "place": "Virtual"
+  },
+  {
+   "year": 2026,
+   "title": "Cardiac CT: a journey from origin to 2026",
+   "venue": "Online CME lecture series",
+   "place": "Virtual"
+  },
+  {
+   "year": 2026,
+   "title": "A photon's tale: multi-section photon-counting CT imaging",
+   "venue": "World Health Expo (WHX)",
+   "place": "Dubai, UAE"
+  },
+  {
+   "year": 2026,
+   "title": "Program Director, Virtual CTA Academy: Cardiac CT for the Practitioner",
+   "venue": "Society of Cardiovascular Computed Tomography",
+   "place": "Virtual"
+  },
+  {
+   "year": 2026,
+   "title": "Faculty, incidental findings on hybrid imaging",
+   "venue": "ASNC Hybrid Imaging Virtual Workshop",
+   "place": "Virtual"
+  },
+  {
+   "year": 2025,
+   "title": "Photon-counting cardiac CT (CT innovation evening)",
+   "venue": "RSNA Annual Meeting",
+   "place": "Chicago, IL"
+  },
+  {
+   "year": 2025,
+   "title": "Imaging in atrial septal defect closure",
+   "venue": "NASCI Annual Meeting, congenital session",
+   "place": "Minneapolis, MN"
+  },
+  {
+   "year": 2025,
+   "title": "Advances in cardiac CT (CME webinar)",
+   "venue": "Applied Radiology",
+   "place": "Virtual"
+  },
+  {
+   "year": 2025,
+   "title": "Artificial intelligence innovations in cardiac CT",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Montreal, Canada"
+  },
+  {
+   "year": 2025,
+   "title": "Faculty, Level 1 cardiac CT certification course",
+   "venue": "Indian Association of Cardiac Imaging (IACI) and SCCT",
+   "place": "Virtual"
+  },
+  {
+   "year": 2025,
+   "title": "Co-chair, Cardiac CT Board Review course",
+   "venue": "Society of Cardiovascular Computed Tomography",
+   "place": "Virtual"
+  },
+  {
+   "year": 2025,
+   "title": "Program Director, Virtual CTA Academy",
+   "venue": "Society of Cardiovascular Computed Tomography",
+   "place": "Virtual"
+  },
+  {
+   "year": 2024,
+   "title": "CT in TAVR",
+   "venue": "SCCT in India (with IACI)",
+   "place": "Virtual"
+  },
+  {
+   "year": 2024,
+   "title": "Imaging of ASD closure devices",
+   "venue": "Indian Association of Cardiac Imaging (IACI) Annual Conference",
+   "place": "Ahmedabad, India"
+  },
+  {
+   "year": 2024,
+   "title": "CT perfusion and CT-FFR",
+   "venue": "Indian Association of Cardiac Imaging (IACI) Annual Conference",
+   "place": "Ahmedabad, India"
+  },
+  {
+   "year": 2024,
+   "title": "Updates in pulmonary hypertension imaging",
+   "venue": "Indian Association of Cardiac Imaging (IACI) Annual Conference",
+   "place": "Ahmedabad, India"
+  },
+  {
+   "year": 2024,
+   "title": "Early career in cardiovascular imaging: from job offers to leadership in practice",
+   "venue": "NASCI Annual Meeting, career development session",
+   "place": "Boston, MA"
+  },
+  {
+   "year": 2024,
+   "title": "Faculty, Hybrid Imaging Virtual Workshop",
+   "venue": "American Society of Nuclear Cardiology",
+   "place": "Virtual"
+  },
+  {
+   "year": 2024,
+   "title": "Program Director, Virtual CTA Academy: Cardiac CT for the Practitioner",
+   "venue": "Society of Cardiovascular Computed Tomography",
+   "place": "Virtual"
+  },
+  {
+   "year": 2024,
+   "title": "Acute aortic emergencies",
+   "venue": "Indian Radiological and Imaging Association, Delhi chapter",
+   "place": "Virtual"
+  },
+  {
+   "year": 2023,
+   "title": "How to start and build a contemporary cardiac CT program",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Boston, MA"
+  },
+  {
+   "year": 2023,
+   "title": "Read with the Experts; session chair",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Boston, MA"
+  },
+  {
+   "year": 2023,
+   "title": "Incidental findings on hybrid imaging",
+   "venue": "ASNC Hybrid Imaging Virtual Workshop",
+   "place": "Virtual"
+  },
+  {
+   "year": 2023,
+   "title": "Program Director, Cardiac CT for the Practitioner: a comprehensive foundation course",
+   "venue": "Society of Cardiovascular Computed Tomography (Virtual CTA Academy)",
+   "place": "Virtual"
+  },
+  {
+   "year": 2022,
+   "title": "Session chair, Vascular Imaging: Aorta to aZygous; aortic imaging panel",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Las Vegas, NV"
+  },
+  {
+   "year": 2022,
+   "title": "Program Director, Virtual CTA Academy: From Coronaries to TAVR",
+   "venue": "Virtual CTA Academy",
+   "place": "Virtual"
+  },
+  {
+   "year": 2022,
+   "title": "Cardiac CT for acute chest pain (invited podcast)",
+   "venue": "Radiology journal podcast",
+   "place": ""
+  },
+  {
+   "year": 2022,
+   "title": "Cardiac CT: a multi-utility tool and insights into the future",
+   "venue": "Cardiovascular Medicine Grand Rounds, UW–Madison",
+   "place": "Madison, WI"
+  },
+  {
+   "year": 2021,
+   "title": "Acute aortic syndromes",
+   "venue": "Indian Radiological and Imaging Association",
+   "place": "Virtual"
+  },
+  {
+   "year": 2021,
+   "title": "Preprocedural imaging strategies for complex congenital heart disease",
+   "venue": "Congenital Cardiology Grand Rounds, UW–Madison",
+   "place": "Madison, WI"
+  },
+  {
+   "year": 2021,
+   "title": "Role of cardiac CT in interventional planning and chest pain",
+   "venue": "Cardiology Grand Rounds, University of Iowa",
+   "place": "Iowa City, IA"
+  },
+  {
+   "year": 2019,
+   "title": "Cardiac CT: journey from calcium score to CT-FFR",
+   "venue": "Midwest Cardiovascular Research Foundation, Genesis Heart Institute",
+   "place": "Davenport, IA"
+  },
+  {
+   "year": 2019,
+   "title": "Social media: a prism for cardiac CT and medicine",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Baltimore, MD"
+  },
+  {
+   "year": 2019,
+   "title": "Cardiac CT Jeopardy (silver medal team)",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Baltimore, MD"
+  },
+  {
+   "year": 2018,
+   "title": "Radiation dose in cardiac imaging",
+   "venue": "ASNC course for ACC fellows-in-training, ACC Annual Meeting",
+   "place": "Orlando, FL"
+  },
+  {
+   "year": 2018,
+   "title": "Read with the Experts",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Grapevine, TX"
+  },
+  {
+   "year": 2018,
+   "title": "Cardiac CT Jeopardy (gold medal team)",
+   "venue": "SCCT Annual Scientific Meeting",
+   "place": "Grapevine, TX"
+  },
+  {
+   "year": 2018,
+   "title": "MR imaging of mechanical activity in ultra-thin layers of cardiac tissue (Young Investigator Award)",
+   "venue": "iMaging And eLectrical Technologies (MALT)",
+   "place": "Uppsala, Sweden"
+  }
+ ],
+ "abstracts": [
+  {
+   "title": "Post LAA Closure Device Placement Cardiac CT Imaging: Technique and Pearls",
+   "venue": "American Roentgen Ray Society (ARRS) Annual Conference",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Accelerated deep-learning reconstructed cine balanced steady-state free precession cine imaging: Potential for workflow improvement",
+   "venue": "Society of Cardiovascular MR",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Decoupling Cardiorespiratory Motion of Cardiac Substructures Via 5D-MRI for Radiotherapy",
+   "venue": "AAPM 67th Annual Meeting & Exhibition 2025 Jul 30",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Patient-Specific Coronary Artery Habitat Model for Enhanced Cardiac Sparing",
+   "venue": "AAPM 67th Annual Meeting & Exhibition 2025 Jul 27",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "MRI-assessed Alterations in Cardiovascular Dynamics With Electronic Nicotine Delivery System Use in Young Adults",
+   "venue": "American Thoracic Society's (ATS) 2025 International Conference",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Microbolus Injection Technique: Redefining Opacification in Pediatric Cardiac Imaging",
+   "venue": "Society of Pediatric Radiology Annual Meeting",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Imaging the Invisible: Unveiling Pediatric Polyarteritis Nodosa Through CT and MRI",
+   "venue": "Society of Pediatric Radiology Annual Meeting",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Pilot Investigation of Accelerated Cine Imaging Using Deep Learning for Pediatric Cardiac MRI: Towards Faster, High-Quality Imaging",
+   "venue": "Society of Pediatric Radiology Annual Meeting",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "A Window Into the Chest: CT and 3D Modeling in Ectopia Cordis Surgery Planning",
+   "venue": "Society of Pediatric Radiology Annual Meeting",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Comparison of Two Novel Deep-learning Image Reconstructions for Image Quality and Diagnostic Confidence on Cardiac CT: A Single-center Retrospective Study",
+   "venue": "Society of Cardiovascular CT (SCCT) ASM",
+   "year": 2025,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging of post-watchman imaging",
+   "venue": "Society of Cardiovascular CT (SCCT) ASM",
+   "year": 2025,
+   "role": "First author"
+  },
+  {
+   "title": "High-Resolution Deep Learning CT Reconstruction for Watchman Device Assessment in a Cardiac Phantom",
+   "venue": "RSNA Annual Meeting 2025",
+   "year": 2025,
+   "role": "Senior author"
+  },
+  {
+   "title": "Deep Learning Enabled Single-Shot SPGR Late GdEnhancement comparison with Single-Shot bSSFP in Patients with Cardiac Implantable Electronic Devices",
+   "venue": "SCMR Mid-year Meeting",
+   "year": 2024,
+   "role": "Senior author"
+  },
+  {
+   "title": "Feasibility of Deep Learning Enabled Single-Shot SPGR Late Gd-Enhancement in Patients with Cardiac Implantable Electronic Devices and Comparison with Single-Shot bSSFP",
+   "venue": "NASCI",
+   "year": 2024,
+   "role": "First author"
+  },
+  {
+   "title": "Reversible Aortic Narrowing on CT with Valsalva Maneuver",
+   "venue": "NASCI",
+   "year": 2024,
+   "role": "Senior author"
+  },
+  {
+   "title": "Cystic Adventitial Disease of the Popliteal Artery: A Rare Find in the Atypical Claudication Workup",
+   "venue": "Midwestern Vascular Surgery Society Annual Meeting, Chicago, IL",
+   "year": 2024,
+   "role": "Co-author"
+  },
+  {
+   "title": "Dual-energy CT-based Assessment of Regional Pulmonary V/Q in Non-smoking vs Smoking Populations: Effects of Sildenafil",
+   "venue": "American Thoracic Society International Conference",
+   "year": 2024,
+   "role": "Co-author"
+  },
+  {
+   "title": "Accelerated Image Reconstruction in Cardiac Cine MRI: A 3D Cnn-based Modl Approach",
+   "venue": "SCMR 2024",
+   "year": 2024,
+   "role": "Co-author"
+  },
+  {
+   "title": "Addressing Inter-Reconstruction Variability In Multienergy Cardiac Ct Radiomics: The Benefits Of Combat Harmonization",
+   "venue": "SCCT",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Regional Ventilation-perfusion in Non-smoking Adults Using DECT and Image Registration",
+   "venue": "American Thoracic Society (ATS) International Conference 2023",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Joint Cardiac T1 and T2 Mapping and Cardiac Cine Using a Deep Manifold Framework",
+   "venue": "International Society for Magnetic Resonance in Medicine Annual",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Evaluation of Image Quality and Global Cardiac Function for Deep Learning Accelerated Cardiac Cine",
+   "venue": "International Society for Magnetic Resonance in Medicine Annual",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Age-related Changes in Ventilation and Perfusion Ratio (V'/Q') Assessed With Dual-Energy CT: The Multi-Ethnic Study of Atherosclerosis (MESA) Lung Study",
+   "venue": "American Thoracic Society",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Exercise Pulmonary Impedance and Coupling Stress Test, and MRI-Based Regional Strain Analysis: Identifying Afterload-Sensitive Phenotypes in PH-HFpEF",
+   "venue": "American Heart Association Annual Meeting",
+   "year": 2022,
+   "role": "Co-author"
+  },
+  {
+   "title": "Multi-Center Evaluation of Stress Myocardial Blood Flow by Cardiac Magnetic Resonance in Known and Suspected Ischemic Heart Disease: Preliminary Findings From the AQUA-MBF Initiative",
+   "venue": "American Heart Association Annual Meeting",
+   "year": 2022,
+   "role": "Co-author"
+  },
+  {
+   "title": "Cardiovascular Computed Tomography Education In Current-day Trainees: Results From Scct’S 2021 International Cct Training Survey",
+   "venue": "SCCT 2022 Annual Meeting",
+   "year": 2022,
+   "role": "Senior author"
+  },
+  {
+   "title": "Joint Alignment and Reconstruction of Multislice Dynamic MRI Using Variational Manifold Learning",
+   "venue": "IEEE International Symposium on Biomedical Imaging (ISBI)",
+   "year": 2022,
+   "role": "Co-author"
+  },
+  {
+   "title": "Cardiac MRI strain in diagnosis of pulmonary hypertension",
+   "venue": "Society of Cardiovascular Imaging Annual Meeting",
+   "year": 2021,
+   "role": "Senior author"
+  },
+  {
+   "title": "Anterior Interventricular Vein and the Path Less Travelled (Case-Report Section)",
+   "venue": "Poster Presentation, American College of Cardiology Annual Meeting",
+   "year": 2021,
+   "role": "Co-author"
+  },
+  {
+   "title": "Quality Control for Quantitation of Regional Pulmonary Perfused Blood Volume via Dual-Energy CT Scanning in a Large Multi-Center Cohort: The MESA Lung Study",
+   "venue": "American Thoracic Society Annual Meeting",
+   "year": 2021,
+   "role": "Co-author"
+  },
+  {
+   "title": "Pulmonary Blood Volume in Older Adults Assessed by Dual-Energy Computed Tomography: The Multi-Ethnic Study of Atherosclerosis (MESA) Lung Study",
+   "venue": "American Thoracic Society Annual Meeting",
+   "year": 2021,
+   "role": "Co-author"
+  },
+  {
+   "title": "COVID19 Pneumonia: Pathogenesis, Imaging, and Advances for the Radiologists",
+   "venue": "RSNA Annual meeting",
+   "year": 2020,
+   "role": "First author"
+  },
+  {
+   "title": "E-cigarette, or vaping, product use associated lung injury (EVALI): Imaging pearls for radiologists in the times of COVID-19",
+   "venue": "RSNA Annual meeting",
+   "year": 2020,
+   "role": "First author"
+  },
+  {
+   "title": "Vice of the Device: Pearls and Pitfalls of Imaging Vascular Devices",
+   "venue": "RSNA Annual meeting",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging of Hypersensitivity Pneumonia: Diagnosis and Mimics",
+   "venue": "RSNA Annual meeting",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "The Reversion Curve of cg05575921 Methylation in Response to Smoking Cessation: A New Dynamic Epigenetic Tool for Monitoring and Incentivizing Smoking Cessation",
+   "venue": "In: EUROPEAN JOURNAL OF HUMAN GENETICS 2020 Dec 1 (Vol",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "Journal of Cardiovascular Computed Tomography. 2020 Jul 1;14(3):S33",
+   "venue": "Journal of Cardiovascular Computed Tomography",
+   "year": 2020,
+   "role": "Senior author"
+  },
+  {
+   "title": "Contemporary Description of Cardiovascular Computed Tomography Training And Clinical Utilization: A Survey By SCCT-FiRST Committee",
+   "venue": "Journal of Cardiovascular Computed Tomography",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "Presentation American Thoracic Society, International Conference 2020",
+   "venue": "American Thoracic Society",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "DECT-derived PBV heterogeneity in a general population sample: The MESA Lung Study",
+   "venue": "European Respiratory Journal 2020 56: 4187",
+   "year": 2020,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging of Aortic Arch Anomalies",
+   "venue": "SCCT 2019 Annual Meeting",
+   "year": 2019,
+   "role": "Senior author"
+  },
+  {
+   "title": "MR imaging of mechanical activity in ultra-thin layers of cardiac tissue",
+   "venue": "Presented on April 18",
+   "year": 2018,
+   "role": "First author"
+  },
+  {
+   "title": "Anomalous Coronary Artery Injury in Atrial Septal Defect Closure: A Comprehensive Review of the Literature",
+   "venue": "SCCT Winter Meeting 2018",
+   "year": 2018,
+   "role": "Co-author"
+  },
+  {
+   "title": "Does arterial feeder on cross-sectional imaging predict treatment response and survival after TACE for HCC?",
+   "venue": "A multilevel analysis",
+   "year": 2018,
+   "role": "Senior author"
+  },
+  {
+   "title": "Dr. Deming's 14 Principles: The Foundations of Quality Improvement in Diagnostic Services",
+   "venue": "RSNA Annual Meeting (Certificate of Merit)",
+   "year": 2016,
+   "role": "First author"
+  },
+  {
+   "title": "Blunt Cerebrovascular Injuries: Screening Criteria and Appearances",
+   "venue": "Presentation at ASNR",
+   "year": 2016,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging Spectrum in ADEM: Don't Let the Confused Brain Confuse You!",
+   "venue": "RSNA Annual Meeting, educational exhibit",
+   "year": 2016,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging in PRES: What’s Expected and What May Not Impress",
+   "venue": "RSNA Annual meeting",
+   "year": 2016,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging Glioblastoma, When Multiforme sounds like an Understatement",
+   "venue": "Presentation at ASNR",
+   "year": 2016,
+   "role": "Co-author"
+  },
+  {
+   "title": "Multimodality Imaging of Non-Aortic Cardiothoracic Trauma",
+   "venue": "RSNA Annual meeting",
+   "year": 2016,
+   "role": "Co-author"
+  },
+  {
+   "title": "What's That Line? Lines and Tubes of the Chest: Misadventures, Pitfalls and Mimics",
+   "venue": "RSNA Annual Meeting, educational exhibit",
+   "year": 2015,
+   "role": "Co-author"
+  },
+  {
+   "title": "Arterial Upper Extremity Run Off: Pearls and Imaging Findings",
+   "venue": "RSNA Annual meeting",
+   "year": 2014,
+   "role": "First author"
+  },
+  {
+   "title": "Approach to Diagnosis of Pulmonary Fungal Infections",
+   "venue": "RSNA Annual meeting",
+   "year": 2014,
+   "role": "Co-author"
+  },
+  {
+   "title": "Pediatric coronary CT angiography",
+   "venue": "RSNA Annual meeting",
+   "year": 2014,
+   "role": "Co-author"
+  },
+  {
+   "title": "Low-tech barium imaging to Hightech virtual CT imaging: Understanding the relevance of imaging tools for gastric imaging from gastroenterologist’s perspective’ Educational exhibit at RSNA Annual meeting, Chicago, USA (2013)",
+   "venue": "RSNA Annual meeting",
+   "year": 2013,
+   "role": "Senior author"
+  },
+  {
+   "title": "Multimodality Imaging in Epicardial LA Appendage Suture Ligation",
+   "venue": "SCCT case of the month March 2014",
+   "year": 2014,
+   "role": "Co-author"
+  },
+  {
+   "title": "Glioma angiogenesis, angiogenic switch and perfusion imaging: Understanding the relationship of tumor blood volume and leakiness with increasing tumor grade",
+   "venue": "Paper presentation at ASNR Annual Meeting, San Diego, California, USA (2013)",
+   "year": 2013,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging of Congenital and Acquired Sensorineural Hearing Loss: Peeking through the Oval Window into the Cochlea and Beyond",
+   "venue": "RSNA conference",
+   "year": 2012,
+   "role": "First author"
+  },
+  {
+   "title": "CT Gastrography: A valuable tool in hands of Radiologist",
+   "venue": "RSNA conference",
+   "year": 2012,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging appearances of hepatic masses in children",
+   "venue": "Poster at 65th National Conference of Indian Radiological and Imaging Association, Hyderabad, India (2012)",
+   "year": 2012,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging Spectrum of Musculoskeletal Tuberculosis",
+   "venue": "Poster at 65th National Conference of Indian Radiological and Imaging Association, Hyderabad, India (2012)",
+   "year": 2012,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging appearances of lesions involving the maxilla and the mandible",
+   "venue": "Poster at 65th National Conference of Indian Radiological and Imaging Association, Hyderabad, India (2012)",
+   "year": 2012,
+   "role": "First author"
+  },
+  {
+   "title": "The Many Faces of Intracranial lymphoma",
+   "venue": "Poster at ECR Annual Conference, Vienna, Austria (2012)",
+   "year": 2012,
+   "role": "Co-author"
+  },
+  {
+   "title": "Comparative evaluation of gastric lesions by double contrast barium meal and MDCT",
+   "venue": "Oral Paper presentation at 64th National Conference of Indian Radiological and Imaging Association, New Delhi",
+   "year": 2011,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging spectrum of cervical spine trauma",
+   "venue": "Poster at 10th Annual meeting ASNR Annual Meeting, Boston, USA (2011)",
+   "year": 2011,
+   "role": "Co-author"
+  },
+  {
+   "title": "Imaging spectrum of pathologies involving the basal ganglia and thalamus",
+   "venue": "Poster at Annual Meeting Indian Society of Neuroradiology",
+   "year": 2011,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging spectrum of Phakomatosis",
+   "venue": "Annual Conference of Indian Society of Neuroradiology",
+   "year": 2011,
+   "role": "First author"
+  },
+  {
+   "title": "Imaging spectrum of CNS Tuberculosis",
+   "venue": "Annual Conference of Indian Society of Neuroradiology",
+   "year": 2011,
+   "role": "First author"
+  },
+  {
+   "title": "Role of MDCT Urography in Urinary Tract Lesions",
+   "venue": "National Conference of Indian Radiological and Imaging Association",
+   "year": 2011,
+   "role": "Senior author"
+  },
+  {
+   "title": "Making Every Image Count: An Opportunistic Screening Framework for Cardiovascular Risk Assessment in Cancer Care (late-breaking oral)",
+   "venue": "RSNA Annual Meeting 2026",
+   "year": 2026,
+   "role": "Co-author"
+  },
+  {
+   "title": "Right Scan, Wrong Answer: Measurement Site Pitfalls in Cardiac MRI for Congenital Heart Disease (education exhibit)",
+   "venue": "RSNA Annual Meeting 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "Beyond Stenosis: CT Plaque Evaluation and Quantification for Precision Coronary Risk Assessment (education exhibit)",
+   "venue": "RSNA Annual Meeting 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "Lower Extremity Contrast-Enhanced MR Venography: Technique, Workflow, Pearls and Pitfalls (education exhibit)",
+   "venue": "RSNA Annual Meeting 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "Image Quality Assessment of a Novel Silicon Photon-Counting Detector CT for Cardiac Imaging: Evaluation of Spectral Reconstructions and Motion Correction",
+   "venue": "Society of Cardiovascular CT (SCCT) ASM 2026",
+   "year": 2026,
+   "role": "First author"
+  },
+  {
+   "title": "Branching Out: A Deep Learning Framework for Precise Coronary Artery Delineation in Radiation Therapy (oral)",
+   "venue": "ASTRO Annual Meeting 2026",
+   "year": 2026,
+   "role": "Co-author"
+  },
+  {
+   "title": "Flow Without Fear: Confident Phase-Contrast Cardiac MRI Interpretation in Congenital Heart Disease (Bronze Award)",
+   "venue": "American Roentgen Ray Society (ARRS) Annual Meeting 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "A Novel Coronary Artery Habitat and Calcium Detection Model for Cardiac Sparing in Radiotherapy (oral)",
+   "venue": "ASTRO Annual Meeting 2025",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Evaluation of In-Line Automated Deep Learning-Based Slice Prescription for Cardiac MRI (oral)",
+   "venue": "RSNA Annual Meeting 2025",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Super-resolution Deep Learning Reconstruction Improves Cardiac CT Image Quality and Diagnostic Confidence Versus Standard Deep Learning Reconstruction",
+   "venue": "Society of Cardiovascular CT (SCCT) ASM 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "An Opportunistic Screening Framework for Coronary Artery Calcium Assessment on Radiotherapy Datasets",
+   "venue": "Joint AAPM | COMP Meeting 2026, Vancouver",
+   "year": 2026,
+   "role": "Co-author"
+  },
+  {
+   "title": "Cardiovascular Effects of Vaping in Young Adults: Evidence of Early Changes in Pulmonary Circulation Using Advanced Quantitative MRI Techniques",
+   "venue": "American Thoracic Society (ATS) International Conference 2026",
+   "year": 2026,
+   "role": "Co-author"
+  },
+  {
+   "title": "Diagnostic Pivot: A Listeria monocytogenes Myocardial Abscess Mimicking an Intracardiac Metastatic Lesion in a Patient With Newly Diagnosed Lymphoma",
+   "venue": "American College of Cardiology (ACC.26) Annual Scientific Session",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "Congenital Vascular Abdominal Imaging (educational workshop)",
+   "venue": "Society of Abdominal Radiology (SAR) Annual Meeting 2026",
+   "year": 2026,
+   "role": "Senior author"
+  },
+  {
+   "title": "Comparison of Non-calcified to Calcified Plaque Ratio Versus Noncalcified Plaque Burden to Predict Adverse Cardiovascular Outcomes in the CONFIRM2 Registry",
+   "venue": "American Heart Association (AHA) Scientific Sessions 2025",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Risk Stratification by AI-Guided CT Coronary Atherosclerosis Quantification Alongside the Clinical Likelihood of Obstructive Stenosis",
+   "venue": "American Heart Association (AHA) Scientific Sessions 2025",
+   "year": 2025,
+   "role": "Co-author"
+  },
+  {
+   "title": "Development of a Population-Based Coronary Artery Habitat Model Using Coronary CT Angiography for Cardiac-Spared Treatment Planning",
+   "venue": "AAPM 66th Annual Meeting 2024",
+   "year": 2024,
+   "role": "Co-author"
+  },
+  {
+   "title": "Checking the Beat: Development of a Novel Multi-Modality Heart Phantom for Cardiac Applications in Radiation Therapy",
+   "venue": "AAPM 65th Annual Meeting 2023",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Deep Generative Model for Joint Cardiac T1 Mapping and Cardiac Cine",
+   "venue": "IEEE International Symposium on Biomedical Imaging (ISBI) 2023",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "MRA for Pulmonary Embolism to Conserve Iodinated Contrast Media During an Acute Supply Chain-Related Shortage",
+   "venue": "International Society for Magnetic Resonance in Medicine (ISMRM) 2023",
+   "year": 2023,
+   "role": "Co-author"
+  },
+  {
+   "title": "Quantitative CT Emphysema Subtypes and Pulmonary Blood Volume on Dual-Energy CT: The MESA Lung Study",
+   "venue": "European Respiratory Society (ERS) International Congress 2022",
+   "year": 2022,
+   "role": "Co-author"
+  },
+  {
+   "title": "Association of Increased Chest CT Density With Clinical Features and Emphysema Progression in Ever Smokers",
+   "venue": "American Thoracic Society (ATS) International Conference 2022",
+   "year": 2022,
+   "role": "Co-author"
+  },
+  {
+   "title": "Image Quality Assessment of a Novel Deep Silicon Photon-Counting CT System for Coronary CT Angiography: A Prospective Evaluation",
+   "venue": "European Congress of Radiology (ECR) 2026, Vienna",
+   "year": 2026,
+   "role": "First author"
+  }
+ ]
+}
