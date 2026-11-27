@@ -76,6 +76,9 @@ img{max-width:100%;display:block}
 .hero h1{font:700 clamp(50px,7vw,96px)/.94 var(--sans);letter-spacing:-.035em;margin:0 0 16px;color:#fff}
 .hero .creds{font:500 clamp(17px,1.6vw,20px)/1.35 var(--sans);color:#9FB1BE;margin:0 0 24px;letter-spacing:-.005em}
 .hero .lede{font-size:clamp(18px,1.5vw,20.5px);line-height:1.56;max-width:30em;margin:0 0 30px;color:#DCE4EA}
+.hero .lede:has(+ .aside){margin-bottom:14px}
+.hero .lede.aside{font-size:clamp(16px,1.25vw,17.5px);color:#A9B9C5}
+.hero .lede.aside a{color:#DCE4EA;pointer-events:auto}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn-amber{background:var(--amber);border-color:var(--amber);color:var(--film)}
 .btn-amber:hover{background:#f0c066;border-color:#f0c066}
@@ -326,3 +329,9 @@ details.more .talks{margin-top:22px}
 .talkmap text{font:600 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .talkmap figcaption{font:400 15px/1.5 var(--sans);color:var(--graphite);margin-top:12px}
 @media (max-width:700px){.talkmap text{display:none}.talkmap .map{margin:0 calc(-1 * var(--gut) + 6px)}}
+
+/* teaching roles */
+.teach{margin-bottom:clamp(36px,5vw,56px)}
+.teach .y{min-width:7.2em}
+@media (min-width:900px){.teach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,5vw,72px)}}
+#talks h3{font-size:24px;margin-bottom:14px}
