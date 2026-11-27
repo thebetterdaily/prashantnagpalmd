@@ -1,268 +1,198 @@
-/* Stippled heart, anterior view, drawn as a 3D point cloud.
-   Left heart red, right heart blue, coronaries amber with a contrast bolus from the
-   aortic root. The surface is lit by a fixed light, so turning it changes the shading.
-   Hover or drag to turn it; it drifts slowly on its own. Reduced motion gets a still frame. */
+/* The heart in the hero: a 3D point cloud (assets/heart.bin, built by scripts/heart_model.js)
+   drawn with WebGL. Left heart red, right heart blue, coronaries amber with a contrast
+   bolus from the aortic root. Drag to turn it. Falls back to a still image without WebGL. */
 (function () {
   const host = document.querySelector('.heart');
   if (!host) return;
   const cv = host.querySelector('canvas');
-  const ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const S = 1000;
-  const RED = [236, 84, 92], BLUE = [86, 150, 250], AMB = [255, 184, 70];
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, depth: true, antialias: false, powerPreference: 'high-performance' });
+  const fallback = () => host.classList.add('still');
+  if (!gl) return fallback();
 
-  /* ---------- 1. flat, opaque colour map of the heart (back to front) ---------- */
-  function paint() {
-    const o = document.createElement('canvas'); o.width = o.height = S;
-    const g = o.getContext('2d');
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    const R = 'rgb(255,0,0)', B = 'rgb(0,0,255)';
-    const line = (w, p) => { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 6) g.bezierCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3], p[i + 4], p[i + 5]); g.stroke(); };
-    g.strokeStyle = R; line(70, [744, 290, 746, 340, 748, 390, 750, 430]);               // descending aorta (behind)
-    g.strokeStyle = B; line(56, [364, 200, 360, 280, 356, 360, 352, 450]);               // SVC
-    line(56, [334, 690, 330, 730, 327, 770, 324, 810]);                                   // IVC
-    g.fillStyle = R; g.beginPath(); g.ellipse(778, 446, 62, 40, 0.5, 0, 7); g.fill();     // LA appendage
-    g.fillStyle = B; g.beginPath(); g.ellipse(332, 548, 126, 166, -0.12, 0, 7); g.fill(); // RA
-    const vent = new Path2D();
-    vent.moveTo(385, 405); vent.bezierCurveTo(520, 352, 705, 362, 790, 478);
-    vent.bezierCurveTo(850, 570, 810, 735, 712, 880); vent.quadraticCurveTo(690, 912, 660, 893);
-    vent.bezierCurveTo(560, 825, 432, 722, 364, 602); vent.bezierCurveTo(330, 540, 338, 445, 385, 405);
-    g.fillStyle = R; g.fill(vent);                                                        // LV
-    g.save(); g.clip(vent);
-    const rv = new Path2D(); rv.moveTo(0, 0); rv.lineTo(575, 0); rv.lineTo(575, 445);
-    rv.bezierCurveTo(612, 560, 642, 700, 694, 900); rv.lineTo(0, 1000); rv.closePath();
-    g.fillStyle = B; g.fill(rv); g.restore();                                             // RV
-    g.strokeStyle = B; line(72, [585, 458, 590, 350, 620, 295, 668, 268]);                // PA trunk
-    line(38, [655, 270, 675, 268, 692, 270, 712, 274]);                                   // LPA, under the arch
-    g.strokeStyle = g.fillStyle = R;                                                      // aorta, one piece, in front
-    line(26, [515, 186, 508, 140, 498, 100, 492, 66]);
-    line(26, [585, 150, 587, 110, 589, 80, 590, 44]);
-    line(26, [652, 154, 668, 120, 684, 90, 696, 58]);
-    line(74, [485, 438, 464, 330, 476, 205, 565, 162]);
-    line(74, [565, 162, 645, 124, 728, 168, 742, 250]);
-    line(70, [742, 250, 744, 270, 744, 285, 744, 300]);
-    g.beginPath(); g.ellipse(485, 434, 54, 48, 0, 0, 7); g.fill();
-    const col = g.getImageData(0, 0, S, S).data;
-    // grooves (AV and interventricular) as a separate mask: fewer dots there
-    g.clearRect(0, 0, S, S); g.strokeStyle = '#000'; g.lineWidth = 14;
-    g.beginPath(); g.moveTo(576, 470); g.bezierCurveTo(614, 590, 643, 710, 692, 878); g.stroke();
-    g.beginPath(); g.moveTo(432, 476); g.bezierCurveTo(390, 535, 372, 645, 470, 795); g.stroke();
-    const grv = g.getImageData(0, 0, S, S).data;
-    return { col, grv };
+  const VS = `
+attribute vec3 aP; attribute vec3 aN; attribute vec3 aA;
+uniform mat3 uR; uniform vec3 uC; uniform vec2 uS; uniform float uPx, uBeat, uPhase, uWash, uIntro; uniform mediump float uPass;
+varying vec3 vCol; varying float vA;
+const vec3 LAX = vec3(0.62, -0.62, 0.48) / 1.0006; const vec3 BASE = vec3(-0.9, 1.3, -2.25);
+void main() {
+  vec3 p = aP;
+  // systole: the ventricles squeeze toward their long axis and shorten a little
+  float t = dot(p - BASE, LAX); float v = smoothstep(0.8, 3.2, t) * step(aA.x, 2.5);
+  vec3 ax = BASE + LAX * t;
+  p -= ((p - ax) * 0.065 + LAX * 0.028 * t) * uBeat * v;
+  p -= uC;
+  // dots gather on load
+  float h = fract(sin(dot(aP, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  float k = clamp(uIntro * 1.7 - h * 0.7, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0);
+  vec3 away = normalize(p + vec3(h - 0.5, fract(h * 7.3) - 0.5, fract(h * 13.7) - 0.5) * 6.0);
+  p = mix(p * 1.25 + away * (5.0 + h * 9.0), p, k);
+  vec3 q = uR * p; vec3 n = uR * aN;
+  float w = 1.0 - q.z * 0.02;
+  gl_Position = vec4(q.xy * uS / w, -q.z / 14.0 + (uPass > 0.5 && uPass < 1.5 ? 0.022 : 0.0), 1.0);
+  float kind = aA.x, ao = aA.y, s = aA.z;
+  float size = uPx / w;
+  vec3 L = normalize(vec3(-0.5, 0.62, 0.6));
+  float diff = max(dot(n, L), 0.0);
+  float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.5);
+  float fog = mix(0.7, 1.0, smoothstep(-7.0, 3.0, q.z));
+  if (kind < 1.5) {
+    vec3 base = kind < 0.5 ? vec3(0.97, 0.36, 0.41) : vec3(0.36, 0.63, 1.0);
+    vec3 hi = kind < 0.5 ? vec3(1.0, 0.72, 0.68) : vec3(0.72, 0.9, 1.0);
+    float shade = (0.5 + 0.72 * diff) * mix(0.42, 1.0, ao);
+    vCol = (base * shade + hi * (pow(diff, 6.0) * 0.35 + rim * 0.22 * ao)) * fog;
+    vA = k * (0.82 + 0.18 * diff);
+    size *= 0.82 + 0.4 * h;
+    if (uPass > 0.5) size = uPx * 4.9 / w;
+  } else {
+    float lead = uPhase - s;
+    float filled = step(0.0, lead) * uWash;
+    float front = step(0.0, lead) * (1.0 - smoothstep(0.0, 0.045, lead));
+    vec3 amber = vec3(1.0, 0.71, 0.26);
+    vCol = mix(amber * 0.5, amber, filled) * (0.75 + 0.25 * diff) * fog + vec3(1.0, 0.95, 0.75) * front * 0.6;
+    vA = k * (0.5 + 0.5 * filled);
+    size *= 0.78;
+    if (uPass > 1.5) { size = uPx * (3.2 + 3.0 * front) / w; vCol = amber * (0.07 * filled + 0.3 * front) * fog; vA = k; }
   }
+  gl_PointSize = max(size, 1.0);
+}`;
+  const FS = `
+precision mediump float; varying vec3 vCol; varying float vA; uniform float uPass;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  if (d > 1.0) discard;
+  if (uPass > 1.5) { float g = (1.0 - d); gl_FragColor = vec4(vCol * g * g, 0.0); return; }
+  float a = smoothstep(1.0, 0.55, d) * vA;
+  gl_FragColor = vec4(vCol * a, a);
+}`;
+  function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  let prog, U = {};
+  try {
+    prog = gl.createProgram(); gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+    ['aP', 'aN', 'aA'].forEach((n, i) => gl.bindAttribLocation(prog, i, n));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    ['uR', 'uC', 'uS', 'uPx', 'uBeat', 'uPhase', 'uWash', 'uPass', 'uIntro'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  } catch (e) { console.warn(e); return fallback(); }
 
-  /* ---------- 2. height field: a soft dome from the distance to the outline ---------- */
-  const { col, grv } = paint();
-  const M = 250, F = S / M;
-  const dist = new Float32Array(M * M);
-  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
-    const i = ((y * F + 2) * S + (x * F + 2)) * 4;
-    dist[y * M + x] = col[i + 3] > 128 ? 1e4 : 0;
-  }
-  for (let y = 1; y < M - 1; y++) for (let x = 1; x < M - 1; x++) {           // chamfer 3-4, forward
-    const k = y * M + x; if (!dist[k]) continue;
-    dist[k] = Math.min(dist[k], dist[k - 1] + 3, dist[k - M] + 3, dist[k - M - 1] + 4, dist[k - M + 1] + 4);
-  }
-  for (let y = M - 2; y > 0; y--) for (let x = M - 2; x > 0; x--) {           // backward
-    const k = y * M + x; if (!dist[k]) continue;
-    dist[k] = Math.min(dist[k], dist[k + 1] + 3, dist[k + M] + 3, dist[k + M + 1] + 4, dist[k + M - 1] + 4);
-  }
-  let zf = new Float32Array(M * M);
-  for (let k = 0; k < M * M; k++) { const d = Math.min(dist[k] / 3, 34) / 34; zf[k] = d > 0 ? 150 * Math.sqrt(1 - (1 - d) * (1 - d)) : 0; }
-  for (let pass = 0; pass < 3; pass++) {                                        // smooth
-    const n = new Float32Array(M * M);
-    for (let y = 2; y < M - 2; y++) for (let x = 2; x < M - 2; x++) {
-      let s = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) s += zf[(y + dy) * M + x + dx];
-      n[y * M + x] = s / 25;
+  let N = 0, NS = 0, ready = false, EXT = 17.5, SPAN = 16;
+  const src = (host.dataset.src || 'assets/heart.bin');
+  const xhr = new XMLHttpRequest(); xhr.open('GET', src); xhr.responseType = 'arraybuffer';
+  xhr.onerror = fallback;
+  xhr.onload = () => {
+    if (!xhr.response || xhr.response.byteLength < 64) return fallback();
+    const dv = new DataView(xhr.response);
+    N = dv.getUint32(4, true); NS = dv.getUint32(24, true);
+    const lo = [dv.getFloat32(8, true), dv.getFloat32(12, true), dv.getFloat32(16, true)]; EXT = dv.getFloat32(20, true);
+    const data = new Float32Array(N * 9);
+    let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < N; i++) {
+      const o = 32 + i * 8, w = dv.getUint32(o, true), kind = w >>> 30;
+      const p = [(w & 1023) / 1023 * EXT + lo[0], (w >>> 10 & 1023) / 1023 * EXT + lo[1], (w >>> 20 & 1023) / 1023 * EXT + lo[2]];
+      let x = dv.getUint8(o + 4) / 255 * 2 - 1, y = dv.getUint8(o + 5) / 255 * 2 - 1, z = 1 - Math.abs(x) - Math.abs(y);
+      if (z < 0) { const ox = x; x = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1); y = (1 - Math.abs(ox)) * (y >= 0 ? 1 : -1); }
+      const l = Math.hypot(x, y, z) || 1;
+      data.set([p[0], p[1], p[2], x / l, y / l, z / l, kind, dv.getUint8(o + 6) / 255, dv.getUint8(o + 7) / 255], i * 9);
+      for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
     }
-    zf = n;
-  }
-  const zAt = (x, y) => { const gx = Math.max(1, Math.min(M - 2, x / F | 0)), gy = Math.max(1, Math.min(M - 2, y / F | 0)); return zf[gy * M + gx]; };
-  const normAt = (x, y) => {
-    const gx = Math.max(1, Math.min(M - 2, x / F | 0)), gy = Math.max(1, Math.min(M - 2, y / F | 0)), k = gy * M + gx;
-    const dx = (zf[k + 1] - zf[k - 1]) / (2 * F), dy = (zf[k + M] - zf[k - M]) / (2 * F);
-    const l = Math.hypot(dx, dy, 1); return [-dx / l, -dy / l, 1 / l];
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+    gl.uniform3f(U.uC, (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, -1.3); SPAN = Math.max(mx[1] - mn[1], (mx[0] - mn[0]) * 1.12, (mx[2] - mn[2]) * 1.12);
+    ready = true; host.classList.add('ready'); t0 = 0; kick();
   };
+  xhr.send();
 
-  /* ---------- 3. stipple: jittered points, sparser in the grooves ---------- */
-  const small = host.getBoundingClientRect().width < 480;
-  const STEP = small ? 5.6 : 4.5;
-  const cx = 560, cy = 520;
-  const dots = [];
-  for (let y = STEP / 2; y < S; y += STEP) for (let x = STEP / 2; x < S; x += STEP) {
-    const jx = x + (Math.random() - 0.5) * STEP * 0.95, jy = y + (Math.random() - 0.5) * STEP * 0.95;
-    if (jx < 0 || jy < 0 || jx >= S || jy >= S) continue;
-    const i = ((jy | 0) * S + (jx | 0)) * 4;
-    if (!(col[i + 3] >= 128)) continue;
-    const groove = grv[i + 3] > 60;
-    if (Math.random() > (groove ? 0.3 : 0.92)) continue;
-    const n = normAt(jx, jy);
-    dots.push({ px: jx - cx, py: jy - cy, pz: zAt(jx, jy), nx: n[0], ny: n[1], nz: n[2],
-      hue: col[i] > col[i + 2] ? 0 : 1, r: STEP * (0.27 + Math.random() * 0.17), x: 0, y: 0, vx: 0, vy: 0, d: 0 });
-  }
-
-  /* ---------- 4. coronary arteries from the aortic root, lying on the surface ---------- */
-  const vessels = [
-    { t0: 0.00, pts: [[455, 446], [418, 482], [388, 560], [380, 650], [418, 742], [488, 812], [560, 856]] },   // RCA
-    { t0: 0.00, pts: [[516, 440], [545, 446], [572, 455]] },                                                    // left main
-    { t0: 0.10, pts: [[572, 455], [598, 520], [617, 610], [646, 710], [676, 800], [696, 874]] },               // LAD
-    { t0: 0.10, pts: [[572, 455], [630, 446], [700, 454], [764, 490], [806, 548]] },                           // circumflex
-    { t0: 0.30, pts: [[606, 560], [660, 598], [714, 648], [748, 704]] },                                       // diagonal
-    { t0: 0.42, pts: [[766, 492], [790, 560], [794, 626]] },                                                   // obtuse marginal
-    { t0: 0.46, pts: [[382, 642], [450, 680], [522, 704]] },                                                   // acute marginal
-  ];
-  const cor = [];
-  vessels.forEach(v => {
-    const raw = v.pts, pts = [];
-    for (let i = 0; i < raw.length - 1; i++) {
-      const p0 = raw[Math.max(0, i - 1)], p1 = raw[i], p2 = raw[i + 1], p3 = raw[Math.min(raw.length - 1, i + 2)];
-      for (let u = 0; u < 1; u += 0.05) {
-        const u2 = u * u, u3 = u2 * u;
-        pts.push([0, 1].map(j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u3)));
-      }
-    }
-    pts.push(raw[raw.length - 1]);
-    let total = 0; const seg = [];
-    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); total += l; }
-    const n = Math.round(total / 1.6);
-    for (let k = 0; k <= n; k++) {
-      let dd = (k / n) * total, i = 0;
-      while (i < seg.length - 1 && dd > seg[i]) { dd -= seg[i]; i++; }
-      const t = seg[i] ? dd / seg[i] : 0, p = pts[i], q = pts[i + 1] || p;
-      const ux = (q[0] - p[0]) / (seg[i] || 1), uy = (q[1] - p[1]) / (seg[i] || 1), w = (Math.random() - 0.5) * 7;
-      const x = p[0] + (q[0] - p[0]) * t - uy * w, y = p[1] + (q[1] - p[1]) * t + ux * w;
-      const nn = normAt(x, y);
-      cor.push({ px: x - cx, py: y - cy, pz: zAt(x, y) + 6, nx: nn[0], ny: nn[1], nz: nn[2],
-        s: v.t0 + (k / n) * (total / 520) * 0.55, r: 1.5 + Math.random() * 1.1, x: 0, y: 0, vx: 0, vy: 0, d: 0 });
-    }
-  });
-
-  /* ---------- 5. sprites: flat, slightly soft dots in a few shades ---------- */
-  const SPR = 16, LV = 12;
-  function disc(c) {
-    const s = document.createElement('canvas'); s.width = s.height = SPR;
-    const g = s.getContext('2d'); const gr = g.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2);
-    const rgb = `${c[0] | 0},${c[1] | 0},${c[2] | 0}`;
-    gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.62, `rgba(${rgb},1)`); gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = gr; g.fillRect(0, 0, SPR, SPR); return s;
-  }
-  const shade = (c, k) => c.map(v => Math.min(255, v * k + (k > 1 ? (k - 1) * 120 : 0)));
-  const spr = [RED, BLUE, AMB].map(c => Array.from({ length: LV }, (_, i) => disc(shade(c, 0.32 + i / (LV - 1) * 0.98))));
-  const glow = (() => {
-    const s = document.createElement('canvas'); s.width = s.height = 64;
-    const g = s.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,190,80,.6)'); gr.addColorStop(1, 'rgba(255,190,80,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
-  })();
-
-  /* ---------- 6. layout, pointer ---------- */
-  let W = 0, H = 0, scale = 1, ox = 0, oy = 0, dpr = 1;
+  /* ---------- view ---------- */
+  let W = 0, H = 0, dpr = 1;
   function layout() {
     const r = host.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    scale = Math.min(W, H) / S * 0.96; ox = (W - S * scale) / 2; oy = (H - S * scale) / 2;
+    W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    gl.viewport(0, 0, W, H);
   }
-  layout();
-  const all = dots.concat(cor);
-  all.forEach(p => {
-    const a = Math.random() * 6.283, rad = 0.5 + Math.random() * 0.45;
-    p.x = cx + Math.cos(a) * S * rad; p.y = cy + Math.sin(a) * S * rad;
-    p.d = Math.hypot(p.px, p.py) / S;
+  const q = new URLSearchParams(location.search);
+  const view = { yaw: +(q.get('yaw') || 0), pitch: +(q.get('pitch') || 0), vy: 0, vp: 0 };
+  const fixed = q.has('yaw');
+  const ptr = { down: false, id: null, x: 0, y: 0, last: -1e9, used: false };
+  host.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ptr.down = true; ptr.id = e.pointerId; ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = e.pointerType !== 'mouse';
+    if (!ptr.touch) host.setPointerCapture?.(e.pointerId);
+    host.classList.add('grabbing'); kick();
   });
-
-  const view = { yaw: 0, pitch: 0, ty: 0, tp: 0 };
-  const ptr = { on: false, drag: false, lx: 0, ly: 0, t: 0 };
-  const local = e => { const r = host.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
   host.addEventListener('pointermove', e => {
-    const [x, y] = local(e);
-    if (ptr.drag) { view.ty = Math.max(-1, Math.min(1, view.ty + (x - ptr.lx) * 2.4)); view.tp = Math.max(-0.45, Math.min(0.45, view.tp + (y - ptr.ly) * 1.2)); }
-    else if (e.pointerType === 'mouse') { view.ty = (x - 0.5) * 1.0; view.tp = (y - 0.5) * 0.5; }
-    ptr.lx = x; ptr.ly = y; ptr.on = true; ptr.t = performance.now();
+    if (!ptr.down || e.pointerId !== ptr.id) return;
+    const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y; ptr.x = e.clientX; ptr.y = e.clientY;
+    const k = 4.4 / Math.max(240, host.clientWidth);
+    view.vy = dx * k; view.yaw += view.vy;
+    if (!ptr.touch) { view.vp = dy * k * 0.8; view.pitch = Math.max(-1.1, Math.min(1.1, view.pitch + view.vp)); }
+    ptr.last = performance.now();
+    if (!ptr.used) { ptr.used = true; host.classList.add('used'); }
+    kick();
   });
-  host.addEventListener('pointerdown', e => { const [x, y] = local(e); ptr.drag = true; ptr.lx = x; ptr.ly = y; ptr.on = true; ptr.t = performance.now(); host.setPointerCapture?.(e.pointerId); });
-  const up = () => { ptr.drag = false; ptr.t = performance.now(); };
+  const up = e => { if (e.pointerId !== ptr.id) return; ptr.down = false; host.classList.remove('grabbing'); ptr.last = performance.now(); };
   host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
-  host.addEventListener('pointerleave', () => { if (!ptr.drag) ptr.on = false; });
-  addEventListener('resize', () => { layout(); if (reduce) draw(10); });
+  host.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d) return;
+    view.yaw += d * 0.26; ptr.last = performance.now(); ptr.used = true; host.classList.add('used'); kick(); e.preventDefault();
+  });
+  addEventListener('resize', () => { layout(); kick(); });
 
-  /* ---------- 7. draw ---------- */
-  const L = (() => { const v = [-0.5, -0.62, 0.62], l = Math.hypot(...v); return v.map(x => x / l); })();
-  const BEAT = 1.05, BOLUS = 4.6;
-  function beat(t) { const ph = (t % BEAT) / BEAT; return ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI / 2) : Math.max(0, Math.cos((ph - 0.16) / 0.5 * Math.PI / 2)); }
+  /* ---------- draw ---------- */
+  const BEAT = 1.08, BOLUS = 5.2;
+  const beat = t => { const ph = (t % BEAT) / BEAT; return ph < 0.2 ? Math.sin(ph / 0.2 * Math.PI / 2) : Math.max(0, Math.cos((ph - 0.2) / 0.45 * Math.PI / 2)); };
+  let t0 = 0, restYaw = 0;
+  function draw(now) {
+    if (!t0) t0 = now;
+    const t = (now - t0) / 1000;
+    layout();
+    const idle = now - ptr.last;
+    if (!ptr.down && !fixed) {
+      view.yaw += view.vy; view.vy *= 0.93; view.pitch += view.vp; view.vp *= 0.9;
+      view.pitch = Math.max(-1.1, Math.min(1.1, view.pitch));
+      if (idle > 4500 && !reduce) {
+        // ease home (nearest full turn), then sway gently
+        const home = Math.round(view.yaw / (2 * Math.PI)) * 2 * Math.PI - 0.2 + 0.42 * Math.sin(t * 0.21);
+        view.yaw += (home - view.yaw) * 0.018; view.pitch += (0.05 * Math.sin(t * 0.16) - view.pitch) * 0.018;
+      }
+    }
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    // R = Rx(pitch) * Ry(yaw), column-major
+    gl.uniformMatrix3fv(U.uR, false, [cy, sy * sp, -sy * cp, 0, cp, sp, sy, -cy * sp, cy * cp]);
+    const fit = 2 / (SPAN * 1.17), m = Math.min(W, H);
+    gl.uniform2f(U.uS, fit * m / W, fit * m / H);
+    gl.uniform1f(U.uPx, Math.max(1.6 * dpr, m * fit / 2 * 0.068));
+    gl.uniform1f(U.uBeat, reduce || fixed ? 0 : beat(t));
+    const ph = reduce || fixed ? 1.2 : ((Math.max(0, t - 1.6)) % BOLUS) / BOLUS * 1.75;
+    gl.uniform1f(U.uPhase, ph);
+    gl.uniform1f(U.uWash, ph > 1.35 ? Math.max(0.0, 1 - (ph - 1.35) / 0.36) : 1);
+    const intro = reduce || fixed ? 1 : Math.min(1, t / 2.2);
+    gl.uniform1f(U.uIntro, intro);
 
-  function project(p, cyw, syw, cp, sp, k) {
-    const x1 = p.px * cyw + p.pz * syw, z1 = -p.px * syw + p.pz * cyw;
-    const y2 = p.py * cp - z1 * sp;
-    const nx = p.nx * cyw + p.nz * syw, nz1 = -p.nx * syw + p.nz * cyw;
-    const ny = p.ny * cp - nz1 * sp, nz = p.ny * sp + nz1 * cp;
-    const lit = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-    return [cx + x1 * k, cy + y2 * k, lit];
+    gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.colorMask(true, true, true, true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    if (intro >= 1) {                      // depth shell so far-side dots don't show through
+      gl.disable(gl.BLEND); gl.colorMask(false, false, false, false); gl.depthFunc(gl.LESS);
+      gl.uniform1f(U.uPass, 1); gl.drawArrays(gl.POINTS, 0, NS);
+      gl.colorMask(true, true, true, true);
+    }
+    gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(U.uPass, 0); gl.drawArrays(gl.POINTS, 0, N);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform1f(U.uPass, 2); gl.drawArrays(gl.POINTS, NS, N - NS);
   }
 
-  function draw(t) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const idle = !ptr.on || (!ptr.drag && performance.now() - ptr.t > 2500);
-    if (idle && !reduce) { view.ty = 0.32 * Math.sin(t * 0.22); view.tp = 0.07 * Math.sin(t * 0.17); }
-    const ease = ptr.drag ? 0.35 : 0.06;
-    view.yaw += (view.ty - view.yaw) * ease; view.pitch += (view.tp - view.pitch) * ease;
-    if (reduce) { view.yaw = 0.18; view.pitch = 0.05; }
-    const b = reduce ? 0 : beat(t), k = 1 - b * 0.022;
-    const cyw = Math.cos(view.yaw), syw = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
-
-    // warm halo that breathes with the beat
-    const hx = ox + (cx + view.yaw * 40) * scale, hy = oy + cy * scale, hr = 470 * scale;
-    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
-    hg.addColorStop(0, `rgba(236,84,92,${0.2 + b * 0.09})`); hg.addColorStop(0.5, 'rgba(110,100,220,.07)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
-
-    ctx.translate(ox, oy); ctx.scale(scale, scale);
-    for (const p of dots) {
-      const ready = reduce ? 1 : Math.max(0, Math.min(1, (t - 0.1 - p.d * 1.2) / 0.8));
-      if (!ready) continue;
-      const [tx, ty, lit] = project(p, cyw, syw, cp, sp, k);
-      if (reduce) { p.x = tx; p.y = ty; }
-      else if (t > 3.2) { p.x = tx; p.y = ty; }
-      else { p.vx += (tx - p.x) * 0.075; p.vy += (ty - p.y) * 0.075; p.vx *= 0.78; p.vy *= 0.78; p.x += p.vx; p.y += p.vy; }
-      const lv = Math.min(LV - 1, (0.3 + lit * 0.8) * (LV - 1) | 0);
-      ctx.globalAlpha = ready * (0.68 + lit * 0.32);
-      const r = p.r * (1 + b * 0.04);
-      ctx.drawImage(spr[p.hue][lv], p.x - r, p.y - r, r * 2, r * 2);
-    }
-
-    // contrast bolus: fills from the aortic root, holds, washes out
-    const ph = reduce ? 1.2 : ((t - 1.4) % BOLUS) / BOLUS * 1.7;
-    const wash = ph > 1.3 ? Math.max(0.12, 1 - (ph - 1.3) / 0.35) : 1;
-    const pos = [];
-    for (const p of cor) {
-      const ready = reduce ? 1 : Math.max(0, Math.min(1, (t - 0.1 - p.d * 1.2) / 0.8));
-      const [tx, ty, lit] = project(p, cyw, syw, cp, sp, k);
-      if (reduce) { p.x = tx; p.y = ty; }
-      else { p.vx += (tx - p.x) * 0.085; p.vy += (ty - p.y) * 0.085; p.vx *= 0.78; p.vy *= 0.78; p.x += p.vx; p.y += p.vy; }
-      pos.push([ready, lit]);
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    cor.forEach((p, i) => {
-      const lead = ph - p.s; if (lead < 0 || !pos[i][0]) return;
-      const front = lead < 0.04, a = (front ? 0.38 : 0.16) * wash * pos[i][0];
-      if (a < 0.02) return;
-      const gr = front ? 10 : 8; ctx.globalAlpha = a; ctx.drawImage(glow, p.x - gr, p.y - gr, gr * 2, gr * 2);
-    });
-    ctx.globalCompositeOperation = 'source-over';
-    cor.forEach((p, i) => {
-      const [ready, lit] = pos[i]; if (!ready) return;
-      const lead = ph - p.s, filled = lead >= 0 ? wash : 0, front = lead >= 0 && lead < 0.04;
-      const lv = front ? LV - 1 : Math.min(LV - 1, (0.25 + lit * 0.5 + filled * 0.35) * (LV - 1) | 0);
-      ctx.globalAlpha = ready * (0.35 + 0.65 * filled);
-      const r = p.r * (front ? 1.2 : 1);
-      ctx.drawImage(spr[2][lv], p.x - r, p.y - r, r * 2, r * 2);
-    });
-    ctx.globalAlpha = 1;
-  }
-
-  /* ---------- 8. run only while visible ---------- */
+  /* ---------- run while visible ---------- */
   let visible = true, running = false;
-  let start = 0;
-  function frame(now) { if (!visible) { running = false; return; } if (!start) start = now; draw((now - start) / 1000); requestAnimationFrame(frame); }
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !reduce && !running) { running = true; requestAnimationFrame(frame); } }).observe(host);
-  if (reduce) draw(10);
+  function frame(now) {
+    if (!ready || !visible) { running = false; return; }
+    draw(now);
+    const moving = ptr.down || Math.abs(view.vy) > 1e-4 || Math.abs(view.vp) > 1e-4;
+    if (reduce && !moving) { running = false; return; }
+    requestAnimationFrame(frame);
+  }
+  function kick() { if (!running && ready && visible) { running = true; requestAnimationFrame(frame); } }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(host);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; fallback(); });
 })();
