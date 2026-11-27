@@ -244,3 +244,7 @@ details.more .talks{margin-top:22px}
 
 .avatar{display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 0 22px;box-shadow:0 0 0 4px var(--paper,#fff),0 10px 24px -12px rgba(14,26,36,.45)}
 @media (max-width:700px){.avatar{width:88px;height:88px;margin-bottom:16px}}
+.notfound{padding:120px 0 140px}
+.notfound h1{font:700 clamp(34px,5vw,52px)/1.1 var(--sans);margin:0 0 16px;letter-spacing:-.01em}
+.notfound p{max-width:34em;margin:0 0 28px}
+.notfound .actions{display:flex;gap:12px;flex-wrap:wrap}
