@@ -72,7 +72,9 @@ add('RVOT', BLUE, 'RV', tube([[0.3, -0.4, 2.2, 1.7], [0.75, 1.4, 2.05, 1.55], [1
 add('RA', BLUE, 'RA', ellipsoid([-3.0, 0.1, -0.5], [2.3, 2.9, 2.45], [0.25, 1, 0.1], [1, 0, 0]));
 add('RAA', BLUE, 'RA', ellipsoid([-2.05, 2.2, 1.35], [1.45, 0.9, 0.9], [0.75, 0.35, 0.55], [0, 1, 0]));
 add('LA', RED, 'LA', ellipsoid([0.5, 2.2, -3.5], [3.2, 2.2, 2.0], [1, 0, 0], [0, 1, 0]));
-add('LAA', RED, 'LA', ellipsoid([3.5, 2.5, -0.5], [1.6, 0.85, 0.95], [0.55, -0.25, 0.8], [0, 1, 0]));
+// appendage: a small curved finger from the lateral LA wall, just in front of the left superior
+// pulmonary vein (the fold between the two is the left lateral ridge), tip toward the pulmonary trunk
+add('LAA', RED, 'LA', tube([[2.95, 2.75, -2.75, 0.78], [3.6, 2.7, -1.85, 0.72], [3.85, 2.55, -0.85, 0.6], [3.55, 2.35, 0.0, 0.4]], 6));
 // aorta: root with sinuses, ascending, arch, descending
 add('AoRoot', RED, 'Ao', ellipsoid([-0.55, 2.25, 0.25], [1.75, 1.6, 1.75], [0, 1, 0], [1, 0, 0]));
 add('Ao', RED, 'Ao', tube([[-0.55, 2.5, 0.25, 1.5], [-1.15, 4.2, 0.95, 1.44], [-1.3, 5.9, 0.9, 1.42], [-0.75, 7.2, 0.1, 1.38], [0.45, 7.8, -1.3, 1.32],
@@ -90,7 +92,7 @@ add('IVC', BLUE, 'RA', tube([[-2.85, -2.0, -1.5, 1.25], [-2.8, -3.4, -1.75, 1.12
 // pulmonary veins
 add('RSPV', RED, 'LA', tube([[-1.6, 3.1, -3.9, 0.7], [-2.9, 3.4, -4.1, 0.6], [-3.9, 3.6, -4.2, 0.55]], 3));
 add('RIPV', RED, 'LA', tube([[-1.6, 1.5, -3.9, 0.7], [-2.9, 1.3, -4.1, 0.6], [-3.9, 1.1, -4.2, 0.55]], 3));
-add('LSPV', RED, 'LA', tube([[2.7, 3.2, -3.9, 0.7], [3.8, 3.45, -3.9, 0.6], [4.7, 3.65, -4.0, 0.55]], 3));
+add('LSPV', RED, 'LA', tube([[2.6, 3.15, -3.75, 0.72], [3.8, 3.4, -3.65, 0.62], [4.75, 3.6, -3.7, 0.55]], 3));
 add('LIPV', RED, 'LA', tube([[2.7, 1.6, -3.9, 0.7], [3.8, 1.4, -3.9, 0.6], [4.7, 1.2, -4.0, 0.55]], 3));
 
 const K = 0.11;
@@ -189,14 +191,14 @@ vessel([crux[0], [0.4, -4.2, -1.9], [1.9, -4.9, -0.9], [3.2, -5.3, 0.2]], IV, cr
 const am0 = rca.near([-2.9, -2.4, 1.2]);
 vessel([am0, [-1.7, -3.2, 2.4], [-0.1, -3.9, 3.0], [1.5, -4.4, 3.1]], null, rca.sAt(am0), 0.07);
 // left main (behind the pulmonary trunk), LAD in the anterior interventricular groove, diagonals
-const lad = vessel([[2.3, 2.0, 1.3], [2.3, 0.8, 2.3], [2.6, -0.8, 2.9], [3.1, -2.4, 3.1], [3.8, -3.8, 2.8], [4.5, -4.9, 1.8], [4.6, -5.2, 0.6]], IV, 0.05, 0.1);
+const lad = vessel([[2.35, 1.35, 1.95], [2.4, 0.5, 2.45], [2.6, -0.8, 2.9], [3.1, -2.4, 3.1], [3.8, -3.8, 2.8], [4.5, -4.9, 1.8], [4.6, -5.2, 0.6]], IV, 0.05, 0.1);
 const d1o = lad.near([2.5, -0.2, 2.7]);
 vessel([d1o, [3.5, -0.9, 2.5], [4.5, -1.9, 1.8], [5.2, -3.0, 0.9]], null, lad.sAt(d1o), 0.075);
 const d2o = lad.near([3.2, -2.5, 3.1]);
 vessel([d2o, [4.1, -3.2, 2.5], [4.9, -3.9, 1.6]], null, lad.sAt(d2o), 0.065);
 // circumflex in the left AV groove, obtuse marginal down the lateral wall
-const lcx = vessel([[2.9, 2.0, 0.6], [3.9, 1.4, -0.4], [4.2, 0.7, -1.8], [3.6, 0.2, -3.1], [2.4, -0.4, -4.0]], LAV, 0.05, 0.095);
-const omo = lcx.near([4.2, 0.9, -1.2]);
+const lcx = vessel([lad.at[0][0], [3.1, 1.35, 0.9], [3.8, 1.35, -0.1], [4.25, 1.0, -1.2], [4.2, 0.5, -2.3], [3.5, 0.0, -3.3], [2.4, -0.5, -4.0]], null, 0.05, 0.095);
+const omo = lcx.near([4.25, 0.9, -1.4]);
 vessel([omo, [4.9, -0.4, -1.0], [5.4, -1.9, -0.6], [5.5, -3.3, 0.0]], null, lcx.sAt(omo), 0.075);
 let smax = 0; for (let i = nSurf; i < out.length; i++) smax = Math.max(smax, out[i].s);
 

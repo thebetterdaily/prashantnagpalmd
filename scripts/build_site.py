@@ -190,13 +190,26 @@ def talk_map():
         if place in LABELS:
             name, side = LABELS[place]; dx, dy, anchor = {'n': (0, -r - 7, 'middle'), 's': (0, r + 17, 'middle'), 'e': (r + 7, 4.5, 'start'), 'w': (-r - 7, 4.5, 'end'), 'ne': (r + 3, -r - 4, 'start')}[side]
             labels.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}">{e(name)}</text>')
+    soon = {}
+    for t in TALK['invited']:
+        if t.get('upcoming') and t.get('place') in PLACES and t['place'] not in counts: soon[t['place']] = t['year']
+    for place, yr in soon.items():
+        lat, lon = PLACES[place]; x = (lon - LD['lon'][0]) * kx; y = (LD['lat'][1] - lat) * ky; r = 5.2
+        pins.append(f'<g><circle class="pin soon" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/><title>{e(place)}: scheduled for {yr}</title></g>')
+        if place in LABELS:
+            name, side = LABELS[place]; dx, dy, anchor = {'n': (0, -r - 7, 'middle'), 's': (0, r + 17, 'middle'), 'e': (r + 7, 4.5, 'start'), 'w': (-r - 7, 4.5, 'end'), 'ne': (r + 3, -r - 4, 'start')}[side]
+            labels.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}">{e(name)}</text>')
+    soon_txt = ''
+    if soon:
+        names = [p.split(', ')[0] for p in soon]
+        soon_txt = f' The open circle{"s" if len(names) > 1 else ""} mark{"" if len(names) > 1 else "s"} {" and ".join(names)}, scheduled for {min(soon.values())}.'
     n_in = sum(counts.values()); n_virtual = sum(1 for t in TALK['invited'] if t.get('place') == 'Virtual' and not t.get('upcoming'))
     countries = {('United States' if len(p.split(', ')[-1]) == 2 else p.split(', ')[-1]) for p in counts}
     since = min(t['year'] for t in TALK['invited'])
     return f'''<figure class="talkmap">
  <div class="map"><img src="assets/world-dots.svg" alt="" width="{W}" height="{H}">
  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Map of the {len(counts)} cities where I have given invited talks in person">{"".join(pins)}{"".join(labels)}</svg></div>
- <figcaption>{n_in} invited talks in person since {since}, in {len(counts)} cities across {len(countries)} countries. Another {n_virtual} were given online.</figcaption>
+ <figcaption>{n_in} invited talks in person since {since}, in {len(counts)} cities across {len(countries)} countries. Another {n_virtual} were given online.{soon_txt}</figcaption>
 </figure>'''
 talkmap_html = talk_map()
 inv_html = ''.join(talk_li(t) for t in inv_recent)
