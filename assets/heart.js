@@ -12,34 +12,32 @@
 
   const RED = [232, 72, 85], BLUE = [76, 141, 246];
 
-  /* ---------- 1. paint a shaded, colour-coded heart off-screen ---------- */
+  /* ---------- 1. paint an opaque, colour-coded heart off-screen ----------
+     Every structure is painted fully opaque, back to front, so a structure in
+     front completely hides what is behind it and colours never mix. */
   function paintHeart() {
     const o = document.createElement('canvas'); o.width = o.height = S;
     const g = o.getContext('2d');
     g.lineCap = 'round'; g.lineJoin = 'round';
-    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-    const shade = (c, x, y, r, a1, a2) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(c, a1)); gr.addColorStop(1, rgba(c, a2)); return gr; };
+    const tone = (c, k) => `rgb(${Math.min(255, c[0] * k) | 0},${Math.min(255, c[1] * k) | 0},${Math.min(255, c[2] * k) | 0})`;
+    const shade = (c, x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, tone(c, 1.14)); gr.addColorStop(0.55, tone(c, 0.95)); gr.addColorStop(1, tone(c, 0.6)); return gr; };
+    const line = (w, pts) => { g.lineWidth = w; g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) g.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]); g.stroke(); };
 
-    // descending aorta and arch (behind), red
-    g.strokeStyle = shade(RED, 560, 190, 320, 0.95, 0.3);
-    g.lineWidth = 76;
-    g.beginPath(); g.moveTo(482, 430); g.bezierCurveTo(462, 320, 478, 205, 565, 160); g.bezierCurveTo(645, 122, 725, 170, 740, 255); g.lineTo(748, 420); g.stroke();
-    g.lineWidth = 30;
-    [[515, 186, 492, 70], [585, 148, 590, 46], [652, 152, 694, 60]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
-
+    // back: descending aorta (behind the heart), red
+    g.strokeStyle = shade(RED, 744, 330, 160);
+    line(70, [744, 290, 746, 340, 748, 390, 750, 430]);
     // venae cavae, blue
-    g.strokeStyle = rgba(BLUE, 0.55); g.lineWidth = 58;
-    g.beginPath(); g.moveTo(352, 440); g.lineTo(364, 205); g.stroke();
-    g.beginPath(); g.moveTo(332, 690); g.lineTo(324, 805); g.stroke();
-
-    // right atrium, blue
-    g.fillStyle = shade(BLUE, 305, 505, 200, 0.85, 0.18);
-    g.beginPath(); g.ellipse(332, 548, 126, 166, -0.12, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = shade(BLUE, 360, 300, 200);
+    line(56, [364, 200, 360, 280, 356, 360, 352, 450]);
+    line(56, [334, 690, 330, 730, 327, 770, 324, 810]);
     // left atrial appendage, red
-    g.fillStyle = shade(RED, 772, 438, 85, 0.85, 0.3);
+    g.fillStyle = shade(RED, 772, 438, 80);
     g.beginPath(); g.ellipse(778, 446, 62, 40, 0.5, 0, Math.PI * 2); g.fill();
+    // right atrium, blue
+    g.fillStyle = shade(BLUE, 305, 505, 200);
+    g.beginPath(); g.ellipse(332, 548, 126, 166, -0.12, 0, Math.PI * 2); g.fill();
 
-    // ventricles: whole outline in red (LV) ...
+    // ventricles: LV red, then the RV (left of the interventricular groove) blue
     const vent = new Path2D();
     vent.moveTo(385, 405);
     vent.bezierCurveTo(520, 352, 705, 362, 790, 478);
@@ -47,60 +45,54 @@
     vent.quadraticCurveTo(690, 912, 660, 893);
     vent.bezierCurveTo(560, 825, 432, 722, 364, 602);
     vent.bezierCurveTo(330, 540, 338, 445, 385, 405);
-    g.fillStyle = shade(RED, 640, 560, 380, 1, 0.2);
-    g.fill(vent);
-    // ... then the right ventricle (left of the interventricular groove) in blue
-    g.save();
-    g.clip(vent);
+    g.fillStyle = shade(RED, 690, 560, 330); g.fill(vent);
+    g.save(); g.clip(vent);
     const rv = new Path2D();
     rv.moveTo(0, 0); rv.lineTo(575, 0); rv.lineTo(575, 445);
     rv.bezierCurveTo(612, 560, 642, 700, 694, 900); rv.lineTo(0, 1000); rv.closePath();
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(rv);
-    g.globalCompositeOperation = 'source-over';
-    g.fillStyle = shade(BLUE, 500, 560, 360, 1, 0.24);
-    g.fill(rv);
+    g.fillStyle = shade(BLUE, 500, 570, 330); g.fill(rv);
     g.restore();
 
-    // aortic root with its sinuses, red, sitting just right of the pulmonary trunk
-    g.fillStyle = shade(RED, 478, 420, 70, 1, 0.55);
-    g.beginPath(); g.ellipse(485, 432, 52, 46, 0, 0, Math.PI * 2); g.fill();
+    // grooves: darker valleys (same hue, so no colour bleed)
+    g.strokeStyle = 'rgba(20,10,30,.45)'; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(576, 470); g.bezierCurveTo(614, 590, 643, 710, 692, 878); g.stroke();
+    g.beginPath(); g.moveTo(432, 476); g.bezierCurveTo(390, 535, 372, 645, 470, 795); g.stroke();
 
-    // pulmonary trunk and branch, blue, in front of the aorta
-    const pa = (style) => {
-      g.strokeStyle = style;
-      g.lineWidth = 74; g.beginPath(); g.moveTo(585, 455); g.bezierCurveTo(590, 350, 620, 295, 668, 268); g.stroke();
-      g.lineWidth = 38; g.beginPath(); g.moveTo(662, 266); g.lineTo(772, 272); g.stroke();
-    };
-    g.globalCompositeOperation = 'destination-out'; pa('#000');
-    g.globalCompositeOperation = 'source-over'; pa(shade(BLUE, 600, 320, 220, 0.95, 0.55));
+    // pulmonary trunk and left pulmonary artery, blue; the LPA tucks under the arch
+    g.strokeStyle = shade(BLUE, 600, 330, 210);
+    line(72, [585, 458, 590, 350, 620, 295, 668, 268]);
+    line(38, [655, 270, 675, 268, 692, 270, 712, 274]);
 
-    // grooves: thin valleys between chambers
-    g.globalCompositeOperation = 'destination-out';
-    g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 18;
-    g.beginPath(); g.moveTo(572, 470); g.bezierCurveTo(612, 590, 642, 710, 692, 878); g.stroke();
-    g.beginPath(); g.moveTo(455, 450); g.bezierCurveTo(395, 525, 372, 640, 470, 795); g.stroke();
-    g.globalCompositeOperation = 'source-over';
+    // front: one continuous aorta, from the root with its sinuses, up the
+    // ascending aorta, over the arch and down into the descending aorta
+    g.strokeStyle = g.fillStyle = shade(RED, 560, 230, 330);
+    line(28, [515, 186, 508, 140, 498, 100, 492, 66]);
+    line(28, [585, 150, 587, 110, 589, 80, 590, 44]);
+    line(28, [652, 154, 668, 120, 684, 90, 696, 58]);
+    line(74, [485, 438, 464, 330, 476, 205, 565, 162]);
+    line(74, [565, 162, 645, 124, 728, 168, 742, 250]);
+    line(70, [742, 250, 744, 270, 744, 285, 744, 300]);
+    g.beginPath(); g.ellipse(485, 434, 54, 48, 0, 0, Math.PI * 2); g.fill();
+
     return g.getImageData(0, 0, S, S).data;
   }
 
   /* ---------- 2. glossy bead sprites ---------- */
-  const SPR = 32;
+  const SPR = 24;
   function bead(c) {
     const s = document.createElement('canvas'); s.width = s.height = SPR;
     const g = s.getContext('2d');
     const gr = g.createRadialGradient(SPR * 0.38, SPR * 0.36, 0, SPR / 2, SPR / 2, SPR / 2);
     const lift = (k) => `rgb(${Math.min(255, c[0] + k)},${Math.min(255, c[1] + k)},${Math.min(255, c[2] + k)})`;
-    gr.addColorStop(0, lift(110)); gr.addColorStop(0.35, lift(25)); gr.addColorStop(0.85, `rgb(${c[0] * 0.62 | 0},${c[1] * 0.62 | 0},${c[2] * 0.62 | 0})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, lift(100)); gr.addColorStop(0.35, lift(20)); gr.addColorStop(0.85, `rgb(${c[0] * 0.62 | 0},${c[1] * 0.62 | 0},${c[2] * 0.62 | 0})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(SPR / 2, SPR / 2, SPR / 2, 0, 6.283); g.fill();
     return s;
   }
-  const spriteCache = new Map();
-  function spriteFor(r, gr, b) {
-    const key = ((r >> 4) << 8) | ((gr >> 4) << 4) | (b >> 4);
-    let s = spriteCache.get(key);
-    if (!s) { s = bead([(r >> 4) * 16 + 8, (gr >> 4) * 16 + 8, (b >> 4) * 16 + 8]); spriteCache.set(key, s); }
-    return s;
-  }
+  // 2 hues x 16 brightness levels; each dot snaps to pure red or pure blue
+  const LEVELS = 16, sprites = [RED, BLUE].map(c => Array.from({ length: LEVELS }, (_, i) => {
+    const k = 0.42 + i / (LEVELS - 1) * 0.78;
+    return bead(c.map(v => Math.min(255, v * k)));
+  }));
   const AMBER = bead([245, 176, 52]), GOLD = bead([255, 214, 110]);
   const glow = (() => {
     const s = document.createElement('canvas'); s.width = s.height = 64;
@@ -109,19 +101,38 @@
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
   })();
 
-  /* ---------- 3. sample into dots ---------- */
-  const STEP = 11;
-  const dots = [];
+  /* ---------- 3. sample into a fine hex grid of dots ---------- */
+  const small = host.getBoundingClientRect().width < 480;
+  const STEP = small ? 8.5 : 7;
   const img = paintHeart();
-  for (let row = 0, y = STEP / 2; y < S; y += STEP * 0.866, row++) {
-    for (let x = (row % 2 ? STEP / 2 : 0) + STEP / 2; x < S; x += STEP) {
+  const rows = [], RH = STEP * 0.866;
+  for (let row = 0, y = STEP / 2; y < S; y += RH, row++) {
+    const r = [];
+    for (let col = 0, x = (row % 2 ? STEP / 2 : 0) + STEP / 2; x < S; x += STEP, col++) {
       const i = ((y | 0) * S + (x | 0)) * 4;
-      const a = img[i + 3] / 255;
-      if (a < 0.07) continue;
-      // un-premultiplied colour, brightened by density
-      const k = 0.55 + a * 0.55;
-      const r = Math.min(255, img[i] * k), gg = Math.min(255, img[i + 1] * k), b = Math.min(255, img[i + 2] * k);
-      dots.push({ tx: x, ty: y, z: Math.sqrt(a) * 170 - 60, x: 0, y: 0, vx: 0, vy: 0, r: 1.6 + a * 4.2, a: 0.35 + a * 0.65, spr: spriteFor(r, gg, b), d: 0 });
+      r.push(img[i + 3] > 128 ? i : -1);
+    }
+    rows.push(r);
+  }
+  // thickness: share of neighbours that are inside the heart (soft, rounded edges)
+  const N = 4, dots = [];
+  for (let row = 0; row < rows.length; row++) {
+    for (let col = 0; col < rows[row].length; col++) {
+      const i = rows[row][col];
+      if (i < 0) continue;
+      let inside = 0, tot = 0;
+      for (let dr = -N; dr <= N; dr++) {
+        const rr = rows[row + dr]; if (!rr) { tot += 2 * N + 1; continue; }
+        for (let dc = -N; dc <= N; dc++) { tot++; if ((rr[col + dc] ?? -1) >= 0) inside++; }
+      }
+      const a = Math.max(0.15, Math.min(1, (inside / tot - 0.35) / 0.55));
+      const R = img[i], B = img[i + 2];
+      const hue = R >= B ? 0 : 1;
+      const bright = hue ? B / BLUE[2] : R / RED[0];
+      const lvl = Math.max(0, Math.min(LEVELS - 1, Math.round((bright - 0.42) / 0.78 * (LEVELS - 1))));
+      const x = (row % 2 ? STEP / 2 : 0) + STEP / 2 + col * STEP, y = STEP / 2 + row * RH;
+      dots.push({ tx: x, ty: y, z: Math.sqrt(a) * 170 - 60, x: 0, y: 0, vx: 0, vy: 0,
+        r: STEP * (0.2 + a * 0.32), a: (0.4 + a * 0.6) * Math.min(1, 0.55 + bright * 0.5), spr: sprites[hue][lvl], d: 0 });
     }
   }
 
@@ -149,7 +160,7 @@
     pts.push(raw[raw.length - 1]);
     let total = 0; const seg = [];
     for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); total += l; }
-    const n = Math.max(2, Math.round(total / 7.5));
+    const n = Math.max(2, Math.round(total / 5.2));
     for (let k = 0; k <= n; k++) {
       let dist = (k / n) * total, i = 0;
       while (i < seg.length - 1 && dist > seg[i]) { dist -= seg[i]; i++; }
@@ -201,7 +212,7 @@
     if (ready <= 0) return 0;
     const tx = cx + ((p.tx - cx) * ROT.c + p.z * ROT.s) * k, ty = cy + (p.ty - cy) * k;
     const dx = p.x - mouse.x, dy = p.y - mouse.y, dd = dx * dx + dy * dy;
-    if (dd < 11000) { const f = (1 - dd / 11000) * 9, m = Math.sqrt(dd) || 1; p.vx += dx / m * f; p.vy += dy / m * f; }
+    if (dd < 1600) { const f = (1 - dd / 1600) * 2.2, m = Math.sqrt(dd) || 1; p.vx += dx / m * f; p.vy += dy / m * f; }
     p.vx += (tx - p.x) * stiff; p.vy += (ty - p.y) * stiff;
     p.vx *= 0.8; p.vy *= 0.8; p.x += p.vx; p.y += p.vy;
     return ready;
@@ -235,7 +246,7 @@
       const lead = ph - p.s;
       const front = lead >= 0 && lead < 0.05;
       const lit = (lead < 0 ? 0 : front ? 1 : 0.6) * wash;
-      if (lit > 0.05) { ctx.globalAlpha = ready * lit * 0.55; const gr = front ? 15 : 9; ctx.drawImage(glow, p.x - gr, p.y - gr, gr * 2, gr * 2); }
+      if (lit > 0.05) { ctx.globalAlpha = ready * lit * 0.55; const gr = front ? 12 : 7; ctx.drawImage(glow, p.x - gr, p.y - gr, gr * 2, gr * 2); }
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const p of cor) {
@@ -245,7 +256,7 @@
       const lead = ph - p.s, front = lead >= 0 && lead < 0.05;
       const filled = lead >= 0 ? wash : 0;
       ctx.globalAlpha = ready * (0.38 + 0.62 * filled);
-      const r = front ? 5.2 : 3.9;
+      const r = front ? 4.2 : 3.0;
       ctx.drawImage(front ? GOLD : AMBER, p.x - r, p.y - r, r * 2, r * 2);
     }
     ctx.globalAlpha = 1;
