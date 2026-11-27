@@ -55,7 +55,7 @@ def head(title, desc, path, extra='', body=''):
 
 def header(active):
     items = [('index.html#work', 'Research', 'work'), ('index.html#industry', 'Advisory work', 'industry'), ('index.html#publications', 'Publications', 'pubs'),
-             ('index.html#talks', 'Talks', 'talks'), ('better-daily.html', 'The Better Daily', 'bd')]
+             ('index.html#talks', 'Teaching', 'talks'), ('better-daily.html', 'The Better Daily', 'bd')]
     cur = ' aria-current="page"'
     nav = ''.join(f'<a href="{h}"{cur if k == active else ""}>{t}</a>' for h, t, k in items)
     return f'''<header class="site-head"><div class="wrap">
@@ -224,6 +224,7 @@ rev_html = ''.join(f'<li>{e(x)}</li>' for x in P['reviewer_for'])
 crev_html = ''.join(f'<li><span class="y">{e(x["years"])}</span> {e(x["title"])}</li>' for x in P.get('conference_review', []))
 grant_html = ''.join(f'<li><span class="y">{e(g["years"])}</span> <b>{e(g["title"])}</b><br><span class="muted">{e(g["sponsor"])}. {e(g["role"])}.</span></li>' for g in P['grants'])
 
+teach_html = ''.join(f'<li><span class="y">{e(t["years"])}</span> <b>{e(t["title"])}</b><br><span class="muted">{e(t["org"])}</span></li>' for t in P.get('teaching', []))
 L = P['links']
 jsonld = json.dumps({
     "@context": "https://schema.org", "@type": "Person", "name": "Prashant Nagpal", "honorificSuffix": "MD, FSCCT",
@@ -249,6 +250,7 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
   <h1>Prashant Nagpal</h1>
   <p class="creds">MD, FSCCT. Cardiovascular radiologist in Madison, Wisconsin.</p>
   <p class="lede">I read cardiac CT and MRI for a living. The rest of my time goes to making those scans better, testing new scanner technology before it reaches patients, and teaching other doctors to read the heart well.</p>
+  <p class="lede aside">Away from the scanner, I make <a href="better-daily.html">The Better Daily</a>, a short podcast and newsletter about getting a little better each day.</p>
   <div class="actions">
    <a class="btn btn-amber" href="Prashant-Nagpal-CV.pdf" download>{ICON_DL}Download CV</a>
    <a class="btn btn-ghost" href="#work">See the research</a>
@@ -323,8 +325,11 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
 </div></section>
 
 <section class="band alt" id="talks"><div class="wrap">
- <h2>Talks and teaching</h2>
- <p class="sec-intro">Invited lectures, courses I have directed, and sessions I have chaired. To ask me to speak, <a href="mailto:{P['email']}?subject=Speaking%20invitation">email me</a>.</p>
+ <h2>Teaching and talks</h2>
+ <p class="sec-intro">The fellowships and courses I direct, then invited lectures and sessions I have chaired. To ask me to speak, <a href="mailto:{P['email']}?subject=Speaking%20invitation">email me</a>.</p>
+ <h3>Fellowships and courses</h3>
+ <ul class="plain teach">{teach_html}</ul>
+ <h3 class="sub">Invited talks</h3>
  {talkmap_html}
  <ul class="talks cols">{inv_html}</ul>
  <details class="more"><summary>Show {len(inv_older)} earlier invited talks ({min(t['year'] for t in inv_older)}–{max(t['year'] for t in inv_older)})</summary><ul class="talks">{inv_old_html}</ul></details>

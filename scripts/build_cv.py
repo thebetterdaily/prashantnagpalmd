@@ -57,6 +57,7 @@ story.append(Paragraph(f"{len(pubs)} peer-reviewed papers indexed in PubMed ({n_
                        f"{M['citations']:,} citations and h-index {M['h_index']} on Google Scholar ({M['as_of']}).", small))
 
 story += section('Appointments', [dated([(a['years'], f"<b>{x(a['title'])}</b>, {x(a['org'])}") for a in P['appointments']])])
+if P.get('teaching'): story += section('Teaching and course leadership', [dated([(a['years'], f"<b>{x(a['title'])}</b>, {x(a['org'])}") for a in P['teaching'] if a['title'] not in {q['title'] for q in P['appointments']}])])
 story += section('Education and training', [dated([(a['years'], f"<b>{x(a['title'])}</b>, {x(a['org'])}") for a in P['training']])])
 story += section('Board certification', [Paragraph(x(c), item) for c in P['certifications']])
 story += section('Honors and awards', [dated([(h['year'], x(h['title'])) for h in P['honors']], .55)])
