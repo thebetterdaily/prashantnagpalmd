@@ -23,7 +23,7 @@ BEACON = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js
 ICON_DL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.2m0 0L4.8 6.6M8 9.7l3.2-3.1M2 11.5v2.5h12v-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_MAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3.5h12.4v9H1.8zM2 4l6 4.6L14 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 
-def head(title, desc, path, extra=''):
+def head(title, desc, path, extra='', body=''):
     url = 'https://prashantnagpalmd.com' + path
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -37,7 +37,7 @@ def head(title, desc, path, extra=''):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://prashantnagpalmd.com/assets/og-heart.jpg">
+<meta property="og:image" content="https://prashantnagpalmd.com/assets/card-heart.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Prashant Nagpal, MD, cardiovascular radiologist, with a stippled illustration of the heart">
@@ -49,7 +49,7 @@ def head(title, desc, path, extra=''):
 <link rel="stylesheet" href="assets/site.css">
 {extra}
 </head>
-<body>
+<body{body}>
 <a class="skip" href="#main">Skip to content</a>
 '''
 
@@ -94,8 +94,25 @@ areas = [
     ('Aorta & vascular', 'Aorta and vascular imaging', 'CT and MR angiography from head to toe, acute aortic syndromes, and protocols that use less contrast without losing diagnostic quality.'),
     ('Lung & heart–lung', 'Heart and lung', 'Quantitative CT in COPD and emphysema with the SPIROMICS and MESA Lung studies, pulmonary vascular disease, and the effects of vaping.'),
 ]
-area_html = ''.join(f'''<div class="area"><h3>{e(h)}</h3><p>{e(d)}</p>
-<a class="count" href="#publications" data-topic-link="{e(t)}">{count(t)} papers</a></div>''' for t, h, d in areas)
+ROLE_ORDER = {'First author': 0, 'Senior author': 0, 'Co-author': 1}
+def area_paper(p, i):
+    link = pub_link(p)
+    t = f'<a href="{link}">{e(p["title"])}</a>' if link else e(p['title'])
+    return (f'<li{" class=\"extra\"" if i >= 6 else ""}>{t}<span class="meta"><em>{e(p["journal"])}</em>, {p["year"]}'
+            f' <span class="role {role_cls(p["role"])}">{e(p["role"])}</span></span></li>')
+def area_papers(t):
+    ps = sorted([p for p in pubs if t in p['topics']], key=lambda p: (-p['year'], ROLE_ORDER.get(p['role'], 1)))
+    return ''.join(area_paper(p, i) for i, p in enumerate(ps)), len(ps)
+tabs_html = ''.join(f'<button type="button" role="tab" id="rx-t{i}" aria-controls="rx-p{i}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}>'
+                    f'<span>{e(h)}</span><span class="n">{count(t)}</span></button>' for i, (t, h, d) in enumerate(areas))
+panels = []
+for i, (t, h, d) in enumerate(areas):
+    lis, n = area_papers(t)
+    more = f'<button type="button" class="rx-more" data-n="{n}">Show all {n} papers</button>' if n > 6 else ''
+    panels.append(f'''<div role="tabpanel" id="rx-p{i}" aria-labelledby="rx-t{i}" data-topic="{e(t)}"{"" if i == 0 else " hidden"}>
+<h3>{e(h)}</h3><p class="rx-desc">{e(d)}</p>
+<ol class="rx-papers">{lis}</ol>{more}</div>''')
+panels_html = ''.join(panels)
 
 sel = [p for p in pubs if p.get('selected')]
 sel_html = ''.join(f'''<li><a class="t" href="{pub_link(p)}">{e(p['title'])}</a>
@@ -107,6 +124,11 @@ topic_opts = ''.join(f'<option value="{e(t)}">{e(t)}</option>' for t in TOPIC_OR
 
 groups = {}
 for p in pubs: groups.setdefault(p['year'], []).append(p)
+yr_counts = {y: len(v) for y, v in groups.items()}
+yr_max = max(yr_counts.values())
+yr_html = ''.join(f'<button type="button" data-year="{y}" aria-pressed="false" aria-label="{yr_counts.get(y, 0)} papers in {y}"{"" if yr_counts.get(y) else " disabled"}>'
+                  f'<span class="n">{yr_counts.get(y, "")}</span><span class="bar" style="height:{max(2, round(yr_counts.get(y, 0) / yr_max * 100))}%"></span><span class="y">{str(y)[2:]}</span></button>'
+                  for y in range(min(yr_counts), max(yr_counts) + 1))
 def pub_li(p):
     link = pub_link(p)
     t = f'<a href="{link}">{e(p["title"])}</a>' if link else e(p['title'])
@@ -133,8 +155,50 @@ def talk_li(t):
     up = '<span class="tag-up">Upcoming</span>' if t.get('upcoming') else ''
     place = f', {e(t["place"])}' if t.get('place') else ''
     return f'<li><span class="y">{t["year"]}</span><div><div class="ti">{e(t["title"])}{up}</div><div class="ve">{e(t["venue"])}{place}</div></div></li>'
-inv_recent = [t for t in TALK['invited'] if t['year'] >= 2024]
-inv_older = [t for t in TALK['invited'] if t['year'] < 2024]
+TOP_YEAR = max(t['year'] for t in TALK['invited'] if not t.get('upcoming'))
+inv_recent = [t for t in TALK['invited'] if t['year'] >= TOP_YEAR]
+inv_older = [t for t in TALK['invited'] if t['year'] < TOP_YEAR]
+# ---- where the in-person talks were (dotted map) ----
+PLACES = {'Madison, WI': (43.07, -89.40), 'Ahmedabad, India': (23.03, 72.58), 'Boston, MA': (42.36, -71.06), 'Iowa City, IA': (41.66, -91.53),
+          'Chicago, IL': (41.88, -87.63), 'San Diego, CA': (32.72, -117.16), 'Baltimore, MD': (39.29, -76.61), 'Grapevine, TX': (32.93, -97.08),
+          'New Delhi, India': (28.61, 77.21), 'Denver, CO': (39.74, -104.99), 'Valencia, Spain': (39.47, -0.38), 'Madrid, Spain': (40.42, -3.70),
+          'Dubai, UAE': (25.20, 55.27), 'Minneapolis, MN': (44.98, -93.27), 'Montreal, Canada': (45.50, -73.57), 'Las Vegas, NV': (36.17, -115.14),
+          'Davenport, IA': (41.52, -90.58), 'Orlando, FL': (28.54, -81.38), 'Uppsala, Sweden': (59.86, 17.64)}
+LABELS = {'Madison, WI': ('Madison', 'ne'), 'Montreal, Canada': ('Montreal', 'n'), 'San Diego, CA': ('San Diego', 's'), 'Madrid, Spain': ('Madrid', 'w'),
+          'Valencia, Spain': ('Valencia', 'e'), 'Uppsala, Sweden': ('Uppsala', 'e'), 'Dubai, UAE': ('Dubai', 'w'), 'New Delhi, India': ('New Delhi', 'n'), 'Ahmedabad, India': ('Ahmedabad', 's')}
+def talk_map():
+    try: LD = D('landdots.json')
+    except Exception: return ''
+    import math
+    W, H = LD['w'], LD['h']; kx = W / (LD['lon'][1] - LD['lon'][0]); ky = kx / math.cos(math.radians(LD['lat0']))
+    path = []
+    for x0, y, cols in LD['rows']:
+        if not cols: continue
+        prev = None
+        for c in cols:
+            path.append(f'M{x0 + c * LD["step"]:g} {y:g}h0' if prev is None else f'm{(c - prev) * LD["step"]:g} 0h0')
+            prev = c
+    open(os.path.join(ROOT, 'assets', 'world-dots.svg'), 'w').write(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><path d="{"".join(path)}" fill="none" stroke="#B4C0C9" stroke-width="3.6" stroke-linecap="round"/></svg>')
+    counts = {}
+    for t in TALK['invited']:
+        if t.get('place') in PLACES and not t.get('upcoming'): counts[t['place']] = counts.get(t['place'], 0) + 1
+    pins, labels = [], []
+    for place, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+        lat, lon = PLACES[place]; x = (lon - LD['lon'][0]) * kx; y = (LD['lat'][1] - lat) * ky; r = 4.6 + 1.7 * math.sqrt(n - 1)
+        pins.append(f'<g><circle class="halo" cx="{x:.1f}" cy="{y:.1f}" r="{r + 5:.1f}"/><circle class="pin" cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/><title>{e(place)}: {n} talk{"s" if n > 1 else ""}</title></g>')
+        if place in LABELS:
+            name, side = LABELS[place]; dx, dy, anchor = {'n': (0, -r - 7, 'middle'), 's': (0, r + 17, 'middle'), 'e': (r + 7, 4.5, 'start'), 'w': (-r - 7, 4.5, 'end'), 'ne': (r + 3, -r - 4, 'start')}[side]
+            labels.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}">{e(name)}</text>')
+    n_in = sum(counts.values()); n_virtual = sum(1 for t in TALK['invited'] if t.get('place') == 'Virtual' and not t.get('upcoming'))
+    countries = {('United States' if len(p.split(', ')[-1]) == 2 else p.split(', ')[-1]) for p in counts}
+    since = min(t['year'] for t in TALK['invited'])
+    return f'''<figure class="talkmap">
+ <div class="map"><img src="assets/world-dots.svg" alt="" width="{W}" height="{H}">
+ <svg viewBox="0 0 {W} {H}" role="img" aria-label="Map of the {len(counts)} cities where I have given invited talks in person">{"".join(pins)}{"".join(labels)}</svg></div>
+ <figcaption>{n_in} invited talks in person since {since}, in {len(counts)} cities across {len(countries)} countries. Another {n_virtual} were given online.</figcaption>
+</figure>'''
+talkmap_html = talk_map()
 inv_html = ''.join(talk_li(t) for t in inv_recent)
 inv_old_html = ''.join(talk_li(t) for t in inv_older)
 abs_sorted = sorted(TALK['abstracts'], key=lambda a: -(a['year'] or 0))
@@ -160,37 +224,39 @@ jsonld = json.dumps({
 
 index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
              'Cardiovascular radiologist at UW–Madison working on cardiac CT and MRI, photon-counting CT and AI. Publications, talks, CV and The Better Daily.',
-             '/', f'<script type="application/ld+json">{jsonld}</script>') + header('') + f'''
+             '/', f'<script type="application/ld+json">{jsonld}</script>', ' class="dark-top"') + header('') + f'''
 <main id="main">
 <section class="hero"><div class="wrap">
+ <figure class="heart" role="img" tabindex="0" aria-label="A three-dimensional heart drawn in fine dots, with contrast flowing into the coronary arteries. Drag, or use the left and right arrow keys, to turn it.">
+  <canvas aria-hidden="true"></canvas>
+  <span class="heart-hint" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 3 0 1 0 6.5-3M10 4.4 12.6 7 10 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to turn</span>
+ </figure>
  <div class="hero-copy">
-  <img class="avatar" src="assets/headshot.jpg" alt="Portrait of Prashant Nagpal" width="112" height="112">
+  <img class="avatar" src="assets/headshot.jpg" alt="Portrait of Prashant Nagpal" width="84" height="84">
   <h1>Prashant Nagpal</h1>
   <p class="creds">MD, FSCCT. Cardiovascular radiologist in Madison, Wisconsin.</p>
   <p class="lede">I read cardiac CT and MRI for a living. The rest of my time goes to making those scans better, testing new scanner technology before it reaches patients, and teaching other doctors to read the heart well.</p>
-  <dl class="facts">
-   <div><dt>Currently</dt><dd>Professor of Radiology and Section Chief, Cardiovascular Imaging, University of Wisconsin–Madison</dd></div>
-   <div><dt>Previously</dt><dd>Director of Cardiac Imaging, University of Iowa</dd></div>
-   <div><dt>Trained</dt><dd>Cardiovascular imaging fellowship, Brigham and Women's Hospital, Harvard Medical School</dd></div>
-   <div><dt>Editor</dt><dd>Associate Editor, Journal of Cardiovascular Computed Tomography</dd></div>
-  </dl>
   <div class="actions">
-   <a class="btn btn-dark" href="Prashant-Nagpal-CV.pdf" download>{ICON_DL}Download CV</a>
-   <a class="btn btn-line" href="#talks">Talks and teaching</a>
+   <a class="btn btn-amber" href="Prashant-Nagpal-CV.pdf" download>{ICON_DL}Download CV</a>
+   <a class="btn btn-ghost" href="#work">See the research</a>
   </div>
-  <p class="metric-line">{n_pubs} papers indexed in <a href="{L['pubmed']}">PubMed</a> and {M['citations']:,} citations on <a href="{L['scholar']}">Google Scholar</a> (h&#8209;index {M['h_index']}).</p>
+  <p class="metric-line">{n_pubs} papers in <a href="{L['pubmed']}">PubMed</a>, {M['citations']:,} citations on <a href="{L['scholar']}">Google Scholar</a>, h&#8209;index {M['h_index']}.</p>
  </div>
- <div class="viewer-col">
-  <figure class="heart" role="img" aria-label="A stippled illustration of the heart with contrast flowing into the coronary arteries.">
-   <canvas aria-hidden="true"></canvas>
-  </figure>
- </div>
+ <dl class="facts">
+  <div><dt>Currently</dt><dd>Professor of Radiology and Section Chief, Cardiovascular Imaging, University of Wisconsin–Madison</dd></div>
+  <div><dt>Previously</dt><dd>Director of Cardiac Imaging, University of Iowa</dd></div>
+  <div><dt>Trained</dt><dd>Cardiovascular imaging fellowship, Brigham and Women's Hospital, Harvard Medical School</dd></div>
+  <div><dt>Editor</dt><dd>Associate Editor, Journal of Cardiovascular Computed Tomography</dd></div>
+ </dl>
 </div></section>
 
 <section class="band" id="work"><div class="wrap">
  <h2>What I work on</h2>
- <p class="sec-intro">Most of my research asks a practical question: can we see the heart more clearly, with less radiation and contrast, and then act on what we see? It falls into six areas.</p>
- <div class="areas">{area_html}</div>
+ <p class="sec-intro">Most of my research asks a practical question: can we see the heart more clearly, with less radiation and contrast, and then act on what we see? It falls into six areas. Pick one to see its papers.</p>
+ <div class="rx">
+  <div class="rx-tabs" role="tablist" aria-label="Research areas" data-nohash>{tabs_html}</div>
+  <div class="rx-panels">{panels_html}</div>
+ </div>
 </div></section>
 
 <section class="band film" id="industry"><div class="wrap offer">
@@ -213,11 +279,14 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
  <ul class="selected">{sel_html}</ul>
 
  <div class="two" style="margin-top:64px">
-  <div><h3>Guidelines and consensus</h3><ul class="plain">{gl_roles_html}</ul><ul class="plain" style="margin-top:10px">{gl_html}</ul></div>
-  <div><h3>Invited reviews and commentaries</h3><ul class="plain">{invp_html}</ul></div>
+  <div><h3>Guidelines and consensus</h3><ul class="plain clip" data-clip="5">{gl_roles_html}{gl_html}</ul></div>
+  <div><h3>Invited reviews and commentaries</h3><ul class="plain clip" data-clip="5">{invp_html}</ul></div>
  </div>
 
- <h3 style="margin-top:56px" id="all-papers">All papers</h3>
+ <div class="all-head" id="all-papers">
+  <h3>All papers</h3>
+  <div class="yearbars" role="group" aria-label="Papers by year. Select a year to filter the list.">{yr_html}</div>
+ </div>
  <div class="tools" role="search">
   <label class="visually-hidden" for="pub-q" hidden>Search papers</label>
   <input id="pub-q" type="search" placeholder="Search titles and journals" aria-label="Search titles and journals">
@@ -231,6 +300,7 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
  </div>
  <p class="count-line" id="pub-count" aria-live="polite"></p>
  <div id="pub-list">{list_html}</div>
+ <p class="show-all" id="pub-more" hidden><button type="button" class="btn btn-line">Show all {n_pubs} papers</button></p>
  <p class="empty" id="pub-empty" hidden>No papers match those filters. <button type="button" class="btn btn-line" id="pub-reset" style="margin-left:8px;padding:8px 14px">Clear filters</button></p>
 
  <div class="two" style="margin-top:64px">
@@ -242,8 +312,9 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
 <section class="band alt" id="talks"><div class="wrap">
  <h2>Talks and teaching</h2>
  <p class="sec-intro">Invited lectures, courses I have directed, and sessions I have chaired. To ask me to speak, <a href="mailto:{P['email']}?subject=Speaking%20invitation">email me</a>.</p>
- <ul class="talks">{inv_html}</ul>
- <details class="more"><summary>Show {len(inv_older)} earlier invited talks (2018–2023)</summary><ul class="talks">{inv_old_html}</ul></details>
+ {talkmap_html}
+ <ul class="talks cols">{inv_html}</ul>
+ <details class="more"><summary>Show {len(inv_older)} earlier invited talks ({min(t['year'] for t in inv_older)}–{max(t['year'] for t in inv_older)})</summary><ul class="talks">{inv_old_html}</ul></details>
  <details class="more"><summary>Show all {len(abs_sorted)} conference presentations</summary><ul class="talks">{abs_html}</ul></details>
 </div></section>
 
