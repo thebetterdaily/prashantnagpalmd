@@ -19,6 +19,7 @@ count = lambda t: sum(t in p['topics'] for p in pubs)
 n_pubs = len(pubs)
 M = P['metrics']
 
+BEACON = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "de5530ea38b2450eb26c0a184c4d3aa2"}\'></script>'
 ICON_DL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.2m0 0L4.8 6.6M8 9.7l3.2-3.1M2 11.5v2.5h12v-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_MAIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3.5h12.4v9H1.8zM2 4l6 4.6L14 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 
@@ -147,7 +148,10 @@ L = P['links']
 jsonld = json.dumps({
     "@context": "https://schema.org", "@type": "Person", "name": "Prashant Nagpal", "honorificSuffix": "MD, FSCCT",
     "jobTitle": "Professor of Radiology; Section Chief, Cardiovascular Imaging", "worksFor": {"@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison"},
-    "url": "https://prashantnagpalmd.com", "email": "mailto:" + P['email'],
+    "url": "https://prashantnagpalmd.com", "email": "mailto:" + P['email'], "image": "https://prashantnagpalmd.com/assets/headshot.jpg",
+    "address": {"@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US"},
+    "alumniOf": [{"@type": "Organization", "name": "Brigham and Women's Hospital, Harvard Medical School"}, {"@type": "CollegeOrUniversity", "name": "University of Iowa"}],
+    "memberOf": [{"@type": "Organization", "name": "Society of Cardiovascular Computed Tomography"}, {"@type": "Organization", "name": "North American Society for Cardiovascular Imaging"}],
     "sameAs": [L['scholar'], L['orcid'], L['linkedin'], L['x'], L['youtube']],
     "knowsAbout": ["Cardiac CT", "Cardiac MRI", "Photon-counting CT", "Coronary plaque analysis", "CT-FFR", "MR angiography"]}, ensure_ascii=False)
 
@@ -263,7 +267,7 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
  <div><p class="muted">It started as notes for my kids. Each episode takes one idea from philosophy or behavioral science and turns it into one thing to try this week.</p></div>
 </div></section>
 </main>
-''' + footer() + '<script src="assets/heart.js" defer></script><script src="assets/site.js" defer></script>\n</body></html>\n'
+''' + footer() + '<script src="assets/heart.js" defer></script><script src="assets/site.js" defer></script>' + BEACON + '\n</body></html>\n'
 
 # ---------------- better daily ----------------
 S = BD['show']; LK = S['links']
@@ -305,8 +309,24 @@ bd = head('The Better Daily | Prashant Nagpal, MD', 'The Better Daily: a weekly 
  <p style="margin-top:28px"><a class="btn btn-line" href="{LK['youtube']}">See all videos on YouTube</a></p>
 </section>
 </div></main>
-''' + footer() + '<script src="assets/site.js" defer></script>\n</body></html>\n'
+''' + footer() + '<script src="assets/site.js" defer></script>' + BEACON + '\n</body></html>\n'
 
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(index)
 open(os.path.join(ROOT, 'better-daily.html'), 'w', encoding='utf-8').write(bd)
+# 404 page and sitemap
+nf = head('Page not found | Prashant Nagpal, MD', 'This page does not exist.', '/404.html', '<meta name="robots" content="noindex">') + header('') + '''
+<main id="main" class="notfound"><div class="wrap">
+ <h1>This page isn't here</h1>
+ <p>The link may be old, or the address may have a typo. Everything on the site is reachable from the home page.</p>
+ <div class="actions"><a class="btn btn-dark" href="index.html">Go to the home page</a><a class="btn btn-line" href="index.html#publications">Browse publications</a></div>
+</div></main>
+''' + footer() + '<script src="assets/site.js" defer></script>' + BEACON + '\n</body></html>\n'
+nf = re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', nf)
+open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(nf)
+lm = UPDATED or __import__('datetime').date.today().isoformat()
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for u, pr in [('/', '1.0'), ('/better-daily.html', '0.6'), ('/Prashant-Nagpal-CV.pdf', '0.8')]:
+    sm.append(f'  <url><loc>https://prashantnagpalmd.com{u}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>')
+sm.append('</urlset>')
+open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
 print('built', len(index) // 1024, 'KB index;', n_pubs, 'papers')
