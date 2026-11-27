@@ -37,7 +37,10 @@ def head(title, desc, path, extra=''):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://prashantnagpalmd.com/assets/og.png">
+<meta property="og:image" content="https://prashantnagpalmd.com/assets/og-heart.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prashant Nagpal, MD, cardiovascular radiologist, with a stippled illustration of the heart">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@pnagpalMD">
 <meta name="theme-color" content="#0E1A24">
@@ -178,10 +181,9 @@ index = head('Prashant Nagpal, MD | Cardiovascular radiologist',
   <p class="metric-line">{n_pubs} papers indexed in <a href="{L['pubmed']}">PubMed</a> and {M['citations']:,} citations on <a href="{L['scholar']}">Google Scholar</a> (h&#8209;index {M['h_index']}).</p>
  </div>
  <div class="viewer-col">
-  <figure class="heart" role="img" aria-label="A human heart drawn in dots, right heart in blue and left heart in red, with contrast flowing from the aortic root into the coronary arteries.">
+  <figure class="heart" role="img" aria-label="A stippled illustration of the heart with contrast flowing into the coronary arteries.">
    <canvas aria-hidden="true"></canvas>
   </figure>
-  <p class="viewer-hint">Right heart in blue, left heart in red. The amber is contrast leaving the aortic root and filling the coronary arteries. Move your cursor or finger across it.</p>
  </div>
 </div></section>
 
