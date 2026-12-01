@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-01",
  "show": {
   "name": "The Better Daily Podcast",
   "tagline": "Small shifts. Big life.",
@@ -17,27 +17,32 @@
   {
    "n": 13,
    "title": "How to Start When You Do Not Feel Like It: The Five-Minute Threshold",
-   "url": "https://www.buzzsprout.com/2613584/episodes/19776101-13-how-to-start-when-you-do-not-feel-like-it-the-five-minute-threshold"
+   "url": ""
   },
   {
    "n": 12,
    "title": "The Hardest Season of Your Life Might Be Building You",
-   "url": "https://www.buzzsprout.com/2613584/episodes/19741348-12-the-hardest-season-of-your-life-might-be-building-you"
+   "url": ""
   },
   {
    "n": 11,
    "title": "The Gratitude Protocol: Two Minutes a Day That Change What Your Mind Sees",
-   "url": "https://www.buzzsprout.com/2613584/episodes/19735642-11-the-gratitude-protocol-two-minutes-a-day-that-change-what-your-mind-sees"
+   "url": ""
   },
   {
    "n": 10,
    "title": "Stop Waiting to Be Promoted: How to Lead Before You Get the Title",
-   "url": "https://www.buzzsprout.com/2613584/episodes/19703601-10-stop-waiting-to-be-promoted-how-to-lead-before-you-get-the-title"
+   "url": ""
   },
   {
    "n": 9,
    "title": "Why Time Management Is a Lie (And What Actually Works)",
-   "url": "https://www.buzzsprout.com/2613584/episodes/19597320-9-why-time-management-is-a-lie-and-what-actually-works"
+   "url": ""
+  },
+  {
+   "n": 8,
+   "title": "The 5 People Who Decide Who You Become",
+   "url": ""
   }
  ],
  "newsletter": {
@@ -103,40 +108,40 @@
   "uploads_playlist": "UUyHnKBlPdN_He9i4vjkCBpw",
   "videos": [
    {
+    "id": "IzgbZoxpDMQ",
+    "title": "5 Communication Skills That Make You Powerful & Confident"
+   },
+   {
+    "id": "dJuKEMV6Ikw",
+    "title": "How to Get Your Brain Addicted to Hard Things, Not Cheap Dopamine"
+   },
+   {
+    "id": "ur2Z_VOuMiU",
+    "title": "😱 Your Comfort Zone Is Killing Your Ambition"
+   },
+   {
     "id": "fbiKEd5gNbk",
     "title": "How to Stop Binge Watching Before It Ruins Your Life"
    },
    {
     "id": "A6-Ul7BxIAo",
-    "title": "Stop These 5 Habits That Are Destroying Your Brain"
+    "title": "STOP These 5 Habits That Are Destroying Your Brain! Dr Prashant Nagpal MD"
+   },
+   {
+    "id": "6f02i9VQcAQ",
+    "title": "Gusse Mein Kabhi Bhi Kuch Bolne Se Pehle Kyun Sochna Chahiye?"
+   },
+   {
+    "id": "dfFB0fxG-2A",
+    "title": "😱 Doctors Found a Kidney Mass While Checking Chest Pain"
+   },
+   {
+    "id": "kdJB4GLMVf8",
+    "title": "Your Hardest Chapter May Build Your Strongest Self"
    },
    {
     "id": "MUclxyDWBYY",
     "title": "The Strength of a Kind Mind"
-   },
-   {
-    "id": "NhQHpyM3LZo",
-    "title": "The Art of Listening in Medicine"
-   },
-   {
-    "id": "nUzAxX0ea3o",
-    "title": "Trapped by Your Own Identity?"
-   },
-   {
-    "id": "aOq5EC4jBMU",
-    "title": "Your Choices Have a Trade-Off"
-   },
-   {
-    "id": "OONUpyS_Sac",
-    "title": "Stop Blaming Yourself, Change Your Environment"
-   },
-   {
-    "id": "46lSpo7C_v8",
-    "title": "Stop Comparing Your Life to Others"
-   },
-   {
-    "id": "ZEvlfpkbZKc",
-    "title": "What Happens When You Write 3 Gratitudes Every Day?"
    }
   ]
  }
