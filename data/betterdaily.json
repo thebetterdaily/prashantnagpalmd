@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-08",
  "show": {
   "name": "The Better Daily Podcast",
   "tagline": "Small shifts. Big life.",
@@ -14,6 +14,11 @@
   }
  },
  "episodes": [
+  {
+   "n": 14,
+   "title": "Staying Calm When the Stakes Are Real: Composure Under Fire",
+   "url": ""
+  },
   {
    "n": 13,
    "title": "How to Start When You Do Not Feel Like It: The Five-Minute Threshold",
@@ -38,17 +43,16 @@
    "n": 9,
    "title": "Why Time Management Is a Lie (And What Actually Works)",
    "url": ""
-  },
-  {
-   "n": 8,
-   "title": "The 5 People Who Decide Who You Become",
-   "url": ""
   }
  ],
  "newsletter": {
   "home": "https://thebetterdaily.beehiiv.com",
   "subscribe": "https://thebetterdaily.beehiiv.com/subscribe",
   "issues": [
+   {
+    "title": "Staying Calm When the Stakes Are Real: Composure Under Fire",
+    "url": "https://thebetterdaily.beehiiv.com/p/issue-014-composure-under-fire"
+   },
    {
     "title": "How to Start When You Do Not Feel Like It: The Five-Minute Threshold",
     "url": "https://thebetterdaily.beehiiv.com/p/issue-013-the-five-minute-threshold"
@@ -96,10 +100,6 @@
    {
     "title": "Triage Your Life: The One Question That Cuts Through Noise",
     "url": "https://thebetterdaily.beehiiv.com/p/s1e2-wrong-things-with-conviction"
-   },
-   {
-    "title": "The Scan That Changes Everything",
-    "url": "https://thebetterdaily.beehiiv.com/p/s1e1-one-degree-shift"
    }
   ]
  },
@@ -107,6 +107,14 @@
   "channel_id": "UCyHnKBlPdN_He9i4vjkCBpw",
   "uploads_playlist": "UUyHnKBlPdN_He9i4vjkCBpw",
   "videos": [
+   {
+    "id": "VNT0RRRlpNM",
+    "title": "Why the Most Confident Person in the Room May Be Wrong"
+   },
+   {
+    "id": "CKmv7EiYlgw",
+    "title": "Ep 27"
+   },
    {
     "id": "IzgbZoxpDMQ",
     "title": "5 Communication Skills That Make You Powerful & Confident"
@@ -134,14 +142,6 @@
    {
     "id": "dfFB0fxG-2A",
     "title": "😱 Doctors Found a Kidney Mass While Checking Chest Pain"
-   },
-   {
-    "id": "kdJB4GLMVf8",
-    "title": "Your Hardest Chapter May Build Your Strongest Self"
-   },
-   {
-    "id": "MUclxyDWBYY",
-    "title": "The Strength of a Kind Mind"
    }
   ]
  }
