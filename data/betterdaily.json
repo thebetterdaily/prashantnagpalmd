@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-15",
  "show": {
   "name": "The Better Daily Podcast",
   "tagline": "Small shifts. Big life.",
@@ -14,6 +14,11 @@
   }
  },
  "episodes": [
+  {
+   "n": 15,
+   "title": "Why Comparing Yourself Corrupts the Data: The Comparison Distortion",
+   "url": ""
+  },
   {
    "n": 14,
    "title": "Staying Calm When the Stakes Are Real: Composure Under Fire",
@@ -38,17 +43,16 @@
    "n": 10,
    "title": "Stop Waiting to Be Promoted: How to Lead Before You Get the Title",
    "url": ""
-  },
-  {
-   "n": 9,
-   "title": "Why Time Management Is a Lie (And What Actually Works)",
-   "url": ""
   }
  ],
  "newsletter": {
   "home": "https://thebetterdaily.beehiiv.com",
   "subscribe": "https://thebetterdaily.beehiiv.com/subscribe",
   "issues": [
+   {
+    "title": "Why Comparing Yourself Corrupts the Data: The Comparison Distortion",
+    "url": "https://thebetterdaily.beehiiv.com/p/issue-015-the-comparison-distortion"
+   },
    {
     "title": "Staying Calm When the Stakes Are Real: Composure Under Fire",
     "url": "https://thebetterdaily.beehiiv.com/p/issue-014-composure-under-fire"
@@ -96,10 +100,6 @@
    {
     "title": "Why Your Morning Starts at 9 PM",
     "url": "https://thebetterdaily.beehiiv.com/p/s1e3-your-morning-is-a-lagging-indicator"
-   },
-   {
-    "title": "Triage Your Life: The One Question That Cuts Through Noise",
-    "url": "https://thebetterdaily.beehiiv.com/p/s1e2-wrong-things-with-conviction"
    }
   ]
  },
@@ -108,40 +108,40 @@
   "uploads_playlist": "UUyHnKBlPdN_He9i4vjkCBpw",
   "videos": [
    {
+    "id": "w_HIi0m5X2U",
+    "title": "The Fastest Way to Really Learn Something: Teach It"
+   },
+   {
+    "id": "9gWoxK_lo-4",
+    "title": "How to Learn From Your Mistakes & Become a Better Professional"
+   },
+   {
+    "id": "XHGCg2ukYl4",
+    "title": "🚨 2 Habits That Are Killing Your Self-Improvement"
+   },
+   {
+    "id": "7qIXe0DTg-I",
+    "title": "Stop Doing It All Yourself: How to Let Your People Grow"
+   },
+   {
+    "id": "83APjNR5xic",
+    "title": "How to Give Hard Feedback Without Breaking Trust"
+   },
+   {
+    "id": "1vqsYywAmT4",
+    "title": "Your Relationships Need a Daily Dose, Not Grand Gestures"
+   },
+   {
     "id": "VNT0RRRlpNM",
     "title": "Why the Most Confident Person in the Room May Be Wrong"
    },
    {
     "id": "CKmv7EiYlgw",
-    "title": "Ep 27"
+    "title": "How to Make Good Decisions When You Can't Know Everything"
    },
    {
     "id": "IzgbZoxpDMQ",
     "title": "5 Communication Skills That Make You Powerful & Confident"
-   },
-   {
-    "id": "dJuKEMV6Ikw",
-    "title": "How to Get Your Brain Addicted to Hard Things, Not Cheap Dopamine"
-   },
-   {
-    "id": "ur2Z_VOuMiU",
-    "title": "😱 Your Comfort Zone Is Killing Your Ambition"
-   },
-   {
-    "id": "fbiKEd5gNbk",
-    "title": "How to Stop Binge Watching Before It Ruins Your Life"
-   },
-   {
-    "id": "A6-Ul7BxIAo",
-    "title": "STOP These 5 Habits That Are Destroying Your Brain! Dr Prashant Nagpal MD"
-   },
-   {
-    "id": "6f02i9VQcAQ",
-    "title": "Gusse Mein Kabhi Bhi Kuch Bolne Se Pehle Kyun Sochna Chahiye?"
-   },
-   {
-    "id": "dfFB0fxG-2A",
-    "title": "😱 Doctors Found a Kidney Mass While Checking Chest Pain"
    }
   ]
  }
