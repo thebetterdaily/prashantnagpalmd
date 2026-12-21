@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-21",
  "show": {
   "name": "The Better Daily Podcast",
   "tagline": "Small shifts. Big life.",
@@ -15,33 +15,33 @@
  },
  "episodes": [
   {
+   "n": 17,
+   "title": "How to Say No Without Burning the Bridge",
+   "url": ""
+  },
+  {
+   "n": 16,
+   "title": "Stop Relying on Willpower. Change Your Surroundings Instead",
+   "url": ""
+  },
+  {
    "n": 15,
-   "title": "Why Comparing Yourself Corrupts the Data: The Comparison Distortion",
+   "title": "Why Comparing Yourself to Others Keeps You Unhappy",
    "url": ""
   },
   {
    "n": 14,
-   "title": "Staying Calm When the Stakes Are Real: Composure Under Fire",
+   "title": "How to Stay Calm When Everyone Else Is Panicking",
    "url": ""
   },
   {
    "n": 13,
-   "title": "How to Start When You Do Not Feel Like It: The Five-Minute Threshold",
+   "title": "How to Start When You Don't Feel Like It",
    "url": ""
   },
   {
    "n": 12,
    "title": "The Hardest Season of Your Life Might Be Building You",
-   "url": ""
-  },
-  {
-   "n": 11,
-   "title": "The Gratitude Protocol: Two Minutes a Day That Change What Your Mind Sees",
-   "url": ""
-  },
-  {
-   "n": 10,
-   "title": "Stop Waiting to Be Promoted: How to Lead Before You Get the Title",
    "url": ""
   }
  ],
@@ -49,6 +49,14 @@
   "home": "https://thebetterdaily.beehiiv.com",
   "subscribe": "https://thebetterdaily.beehiiv.com/subscribe",
   "issues": [
+   {
+    "title": "How to Say No Without Burning the Bridge: The Strategic No",
+    "url": "https://thebetterdaily.beehiiv.com/p/issue-017-the-strategic-no"
+   },
+   {
+    "title": "Design the Room, Not the Discipline: Architect Your Defaults",
+    "url": "https://thebetterdaily.beehiiv.com/p/issue-016-architect-your-defaults"
+   },
    {
     "title": "Why Comparing Yourself Corrupts the Data: The Comparison Distortion",
     "url": "https://thebetterdaily.beehiiv.com/p/issue-015-the-comparison-distortion"
@@ -92,14 +100,6 @@
    {
     "title": "The Hard Conversation You Are Avoiding Is Costing You More Than You Think",
     "url": "https://thebetterdaily.beehiiv.com/p/s1e5-the-conversation-tax"
-   },
-   {
-    "title": "Your Why Is Not Dead, It Is Stunned: How to Bring It Back",
-    "url": "https://thebetterdaily.beehiiv.com/p/s1e4-when-your-why-goes-quiet"
-   },
-   {
-    "title": "Why Your Morning Starts at 9 PM",
-    "url": "https://thebetterdaily.beehiiv.com/p/s1e3-your-morning-is-a-lagging-indicator"
    }
   ]
  },
@@ -108,12 +108,28 @@
   "uploads_playlist": "UUyHnKBlPdN_He9i4vjkCBpw",
   "videos": [
    {
+    "id": "H25uSABnuHA",
+    "title": "Smart People Still Make Mistakes. Here Is What to Do Next"
+   },
+   {
+    "id": "WUJMPbVS2yI",
+    "title": "Why Do Doctors Discuss Their Biggest Mistakes? The Power of Learning & Growth"
+   },
+   {
+    "id": "Z_S-KaBl-Qo",
+    "title": "Why Being Too Focused Makes You Miss What Matters"
+   },
+   {
+    "id": "nq-2J7wmXmU",
+    "title": "Why Waiting Is Sometimes the Smartest Decision"
+   },
+   {
     "id": "w_HIi0m5X2U",
     "title": "The Fastest Way to Really Learn Something: Teach It"
    },
    {
     "id": "9gWoxK_lo-4",
-    "title": "How to Learn From Your Mistakes & Become a Better Professional"
+    "title": "How to Learn From Your Mistakes Without Attacking Yourself"
    },
    {
     "id": "XHGCg2ukYl4",
@@ -126,22 +142,6 @@
    {
     "id": "83APjNR5xic",
     "title": "How to Give Hard Feedback Without Breaking Trust"
-   },
-   {
-    "id": "1vqsYywAmT4",
-    "title": "Your Relationships Need a Daily Dose, Not Grand Gestures"
-   },
-   {
-    "id": "VNT0RRRlpNM",
-    "title": "Why the Most Confident Person in the Room May Be Wrong"
-   },
-   {
-    "id": "CKmv7EiYlgw",
-    "title": "How to Make Good Decisions When You Can't Know Everything"
-   },
-   {
-    "id": "IzgbZoxpDMQ",
-    "title": "5 Communication Skills That Make You Powerful & Confident"
    }
   ]
  }
