@@ -5,7 +5,7 @@ function auto(t) {
   const pc = C.pFromCAC(r.cac), ps = C.pFromSIS(r.sis);
   const p = r.pStated || pc || ps || r.visual;
   const i = C.iFromFFR(r.ffr) || r.ffrQual || r.ctp || null;
-  const s = C.score({ v, plaque: r.plaque, p, n: r.n, hrp: r.hrpStated || r.hrpSame, i, s: r.s, g: r.g, e: r.e, nonobs: Object.fromEntries(C.VESSELS.map(k => [k, r.v[k].nonobs])) });
+  const s = C.score({ v, excluded: Object.fromEntries(Object.keys(r.bypassed).map(k => [k, true])), plaque: r.plaque, p, n: r.n, hrp: r.hrpStated || r.hrpSame, i, s: r.s, g: r.g, e: r.e, nonobs: Object.fromEntries(C.VESSELS.map(k => [k, r.v[k].nonobs])) });
   return { code: s.code, r, s };
 }
 const T = [
@@ -97,6 +97,43 @@ CACS = 389`,null],
 ['S',`LAD: Severe calcification with blooming; stenosis cannot be graded in the proximal segment. RCA: 70-99% stenosis. LCx: 1-24% stenosis. LM: no stenosis. CAC 1500`,'4A/P4/N'],
 ['T',`LAD: no plaque. LCx: no plaque. RCA: no plaque. LM: no plaque.`,'0'],
 ];
+// bypass graft cases
+T.push(
+['PN graft test', `CAC score of 2000, SVG to R-PDA bypass is moderately stenosed. LIMA to LAD and SVG to OM1 are patent without stenosis. \nNative RCA proximal to graft is occluded. Severe LM stenosis. \nBut vessels distal to graft anastomosis are patent. `, '3/P4/G'],
+['doc example 1', `Patent LIMA to LAD. Severe stenosis of the proximal LAD. LCx: 25-49% stenosis. RCA: 25-49% stenosis. LM: normal. Overall plaque burden is moderate.`, '2/P2/G'],
+['doc example 2', `The SVG to the RCA is occluded. LIMA to LAD and SVG to LCX are patent. Severe plaque burden overall.`, '5/P3/G'],
+['graft headings', `GRAFTS:\nLIMA to LAD: Widely patent.\nSVG to OM1: 70-99% stenosis at the mid graft body.\nSVG to RPDA: Patent.\n\nNATIVE CORONARIES:\nLM: Severe stenosis.\nLAD: Occluded proximally.\nLCx: Occluded proximally.\nRCA: Occluded proximally.\nCAC 1800`, '4A/P4/G'],
+['all grafts patent', `CABG with LIMA to LAD, SVG to OM2 and SVG to PDA. All grafts are patent. Native LAD, LCx and RCA are occluded proximally. CAC 1500.`, '1/P4/G'],
+['beyond', `LIMA to LAD is patent. LAD distal to the anastomosis has 50-69% stenosis. Proximal LAD is occluded. LCx: normal. RCA: normal. LM: normal. CAC 700`, '3/P3/G'],
+['LM not protected', `LIMA to LAD is patent. Left main has 60% stenosis. LCx: normal. RCA: normal. CAC 700`, '4B/P3/G'],
+['hyphen', `LIMA-LAD patent. SVG-OM1 occluded. SVG-RCA patent. LM normal. CAC 1200`, '5/P4/G'],
+['sequential', `Sequential SVG to D1 and OM1 is patent. LIMA to LAD is patent. RCA: 1-24% stenosis. Severe left main stenosis. CAC 350`, '1/P3/G'],
+['graft later', `Prior CABG with LIMA to LAD and SVG to PDA. The LIMA is widely patent. The SVG has mild stenosis at the ostium. LCx: normal. LM: normal. CAC 410`, '2/P3/G'],
+['mammary words', `Left internal mammary artery graft to the LAD is patent. Saphenous vein graft to the right coronary artery demonstrates 50% stenosis. LM: normal. LCx: normal. CAC 90`, '3/P1/G'],
+['ungrafted severe', `LIMA to LAD is patent without stenosis. Native RCA has severe stenosis. LCx normal. LM normal. CAC 900`, '4A/P3/G'],
+['lm phrase', `Severe LM stenosis. LAD, LCx and RCA normal. CAC 50`, '4B/P1'],
+['adjective', `Mid LAD is mildly stenosed. LM, LCx, RCA normal. CAC 50`, '2/P1'],
+['arrow', `LIMA → LAD: patent. SVG → OM: severely stenosed proximally. Native LAD severe disease. RCA normal. SIS 9`, '4A/P4/G'],
+['D1 graft only', `SVG to D1 is patent. LAD: 70-99% stenosis in the mid segment. LCx normal. RCA normal. LM normal. CAC 300`, '4A/P2/G']
+);
+T.push(
+['1',`Status post three-vessel CABG. The LIMA graft to the mid LAD is widely patent, as is the distal anastomosis. The saphenous vein graft to the first obtuse marginal is patent with mild (25-49%) stenosis in its mid body. The SVG to the posterior descending artery is occluded at its origin. The native coronary arteries are severely diseased. CAC not reported. Extensive plaque burden overall.`,'5/P4/G'],
+['2',`Bypass grafts: LIMA to LAD patent. SVG to diagonal patent. SVG to OM2 patent. SVG to RPDA patent with 30% ostial stenosis.
+Native vessels: Left main 80% stenosis. LAD occluded in the proximal segment. LCx 90% proximal stenosis. RCA occluded in the mid segment.
+Agatston score 2450.`,'2/P4/G'],
+['3',`LIMA to LAD and SVG to PDA are patent. No stenosis in either graft. The LCx is not grafted and has 70-99% stenosis in its proximal segment. Left main: mild stenosis. CAC 1100.`,'4A/P4/G'],
+['4',`The LIMA is anastomosed to the mid LAD and is patent. The LAD beyond the anastomosis is small but patent. Native proximal LAD: 100% occluded. RCA: patent stent, no in-stent restenosis. LCx: minimal stenosis. LM: no stenosis. CAC 980`,'1/P3/S/G'],
+['5',`SVG to RCA: moderate stenosis (50-69%) at the distal anastomosis. LIMA to LAD: patent. LM, LCx: normal. CAC 640.`,'3/P3/G'],
+['6',`No bypass grafts. LAD: moderate stenosis. LM, LCx, RCA normal. CAC 200.`,'3/P2'],
+['7',`Prior CABG. All grafts are patent. Native three vessel disease with severe stenosis of the LAD, LCx and RCA. LM normal. CAC 1300`,'4B/P4/G'],
+['8',`Patent LIMA-LAD and SVG-OM. SVG-PDA has severe stenosis in the mid graft. LM and proximal native vessels are heavily diseased with occlusion of the RCA. CAC 1700`,'4A/P4/G'],
+['9',`The LIMA to LAD graft is atretic. LAD: 25-49% stenosis. LM, LCx and RCA: no stenosis. CAC 500.`,'2/P3/G'],
+['10',`Radial artery graft to OM1 is patent. LIMA to LAD is patent. RIMA to RCA is patent. Distal LAD has 70% stenosis. Severe left main disease. CAC 800`,'4A/P3/G'],
+['11',`SVG to OM1 and OM2 (sequential) is patent. LIMA to the LAD is patent. RCA is nondominant with moderate stenosis. LM occluded. CAC 1050.`,'3/P4/G'],
+['12',`Native LAD is occluded proximally with patent LIMA to LAD. LCx has mild stenosis. RCA has minimal stenosis. LM normal. CAC 350`,'2/P3/G']
+);
+T.push(['adj before graft', `Occluded SVG to RCA with patent LIMA to LAD. LM and LCx normal. CAC 600`, '5/P3/G'],
+['adj before two', `Patent LIMA to LAD and SVG to OM1. RCA: 25-49% stenosis. Severe left main stenosis. CAC 600`, '2/P3/G']);
 let bad = 0;
 for (const [n, t, exp] of T) {
   const a = auto(t); const g = a.code; const ok = exp === null || g === exp;
