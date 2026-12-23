@@ -17,6 +17,7 @@ LCx: Calcified plaque with minimal (1-24%) stenosis.
 RCA: Dominant. Calcified plaque in the mid RCA with mild (25-49%) stenosis.
 CT-FFR: 0.72 distal to the proximal LAD lesion.`;
   const LONG = { LM: 'Left main', LAD: 'LAD, diagonals', LCX: 'LCx, marginals', RCA: 'RCA, PDA, PLV', RI: 'Ramus', GRAFT: 'Bypass grafts' };
+  const GN = ['no', 'minimal', 'mild', 'moderate', 'severe', 'occluded'];
   const MODS = [['n', 'N', 'A segment over 1.5 mm is non-diagnostic'], ['hrp', 'HRP', 'High-risk plaque, two or more features'], ['s', 'S', 'Coronary stent'], ['g', 'G', 'Bypass graft'], ['e', 'E', 'Exception, such as an anomaly, dissection or aneurysm']];
   let R = null, F = null, edited = false, last = null;
 
@@ -28,11 +29,12 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     const why = el('p', 'tl-src why'), src = el('p', 'tl-src');
     row.append(lab, sel, why, src);
     if (['LM', 'LAD', 'LCX', 'RCA'].includes(k)) {
-      const t = el('label', 'tl-tick ex'); const c = el('input'); c.type = 'checkbox'; c.id = 'x-' + k; t.append(c, el('span', '', 'Leave out: this stenosis is bypassed by a patent graft')); t.hidden = true; row.append(t);
+      const t = el('label', 'tl-tick ex'); const c = el('input'); c.type = 'checkbox'; c.id = 'x-' + k; t.append(c, el('span', '', 'Leave out: proximal to a bypass graft')); t.hidden = true; row.append(t);
       c.addEventListener('change', () => { F.excluded[k] = c.checked; update(); });
     }
+    if (k === 'GRAFT') { const box = el('div'); box.id = 'cr-grafts'; $('cr-vessels').append(row, box); }
     sel.addEventListener('change', () => { F.v[k] = sel.value === '' ? null : +sel.value; F.nonobs[k] = false; F.touched[k] = true; update(); });
-    $('cr-vessels').append(row);
+    if (k !== 'GRAFT') $('cr-vessels').append(row);
   });
   MODS.forEach(([k, code, text]) => {
     const m = el('div', 'tl-m'), l = el('label', 'tl-tick'), c = el('input'); c.type = 'checkbox'; c.id = 'm-' + k;
@@ -45,6 +47,23 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
   const clip = s => s.length > 170 ? s.slice(0, 167) + '...' : s;
   const quote = a => a && a.length ? 'Read from: ' + clip(a.join(' ')) : '';
 
+  // one row for each graft that was read
+  function graftRows() {
+    $('cr-grafts').replaceChildren(...R.grafts.map((g, i) => {
+      const row = el('div', 'tl-v'), lab = el('label', '', g.name), sel = el('select'); sel.id = 'gr-' + i; lab.htmlFor = sel.id;
+      [['', 'Not stated, please choose'], [0, 'Patent, no stenosis']].concat(C.GRADE.map((x, j) => [j, x]).slice(1)).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sel.append(o); });
+      sel.value = F.grafts[i] === null ? '' : F.grafts[i]; row.classList.toggle('flag', F.grafts[i] === null);
+      sel.addEventListener('change', () => { F.grafts[i] = sel.value === '' ? null : +sel.value; row.classList.toggle('flag', sel.value === ''); syncGraft(); update(); });
+      row.append(lab, sel, el('p', 'tl-src', g.src ? 'Read from: ' + clip(g.src) : '')); return row;
+    }));
+    $('v-GRAFT').hidden = R.grafts.length > 0;
+  }
+  function syncGraft() {
+    if (!R.grafts.length) return; let w = null, n = '';
+    F.grafts.forEach((c, i) => { if (c !== null && (w === null || c > w)) { w = c; n = R.grafts[i].name; } });
+    F.v.GRAFT = w; F.graftName = n;
+  }
+
   function read() {
     const text = $('cr-text').value, w = $('cr-phi'); w.hidden = true;
     if (!text.trim()) { w.textContent = 'Paste the findings first.'; w.hidden = false; return; }
@@ -54,6 +73,7 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     R = C.parse(text); edited = false;
     F = { v: {}, excluded: {}, nonobs: {}, touched: {}, plaque: R.plaque, n: R.n, hrp: R.hrpSame || R.hrpStated, s: R.s, g: R.g, e: R.e, cac: R.cac, sis: R.sis, ffr: R.ffr, p: null, pBy: '', i: null };
     C.VESSELS.forEach(k => { F.v[k] = R.v[k].cat; F.nonobs[k] = R.v[k].nonobs && R.v[k].cat === null; });
+    F.excluded = Object.fromEntries(Object.keys(R.bypassed).map(k => [k, true])); F.grafts = R.grafts.map(g => g.cat); syncGraft(); graftRows();
     pickP(); F.i = C.iFromFFR(F.ffr) || R.ffrQual || R.ctp || '';
     $('cr-check').hidden = false; $('cr-impwrap').hidden = false; update();
   }
@@ -68,19 +88,23 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     const lines = [], L = k => C.NAMES[k];
     const seg = k => { const q = R.v[k]; return (F.touched[k] || !q.seg || /diagonal|marginal|D\d|OM|PDA|posterior|PL/i.test(q.seg) ? '' : q.seg + ' ') + L(k); };
     const g = ['no', 'minimal (1-24%)', 'mild (25-49%)', 'moderate (50-69%)', 'severe (70-99%)', 'total occlusion'];
-    const by = {}; C.VESSELS.forEach(k => { if (!F.excluded[k] && F.v[k] > 0) (by[F.v[k]] = by[F.v[k]] || []).push(seg(k)); });
+    const by = {}; C.VESSELS.forEach(k => { if (k === 'GRAFT' && R.grafts.length) return; if (!F.excluded[k] && F.v[k] > 0) (by[F.v[k]] = by[F.v[k]] || []).push(seg(k)); });
+    F.grafts.forEach((c, i) => { if (c > 0) (by[c] = by[c] || []).push(R.grafts[i].name); });
     const join = a => a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and ');
     const st = Object.keys(by).sort((a, b) => b - a).map(c => c === '5' ? 'total occlusion of the ' + join(by[c]) : g[c] + ' stenosis in the ' + join(by[c]));
     const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
     lines.push('CAD-RADS ' + s.code + '.');
     if (st.length) lines.push(cap(st.join('; ')) + '.');
     else if (s.cat === '0') lines.push('No coronary plaque or stenosis.');
-    else if (s.cat !== 'N') lines.push('Coronary plaque without stenosis.');
+    else if (s.cat !== 'N') lines.push(F.g ? 'No stenosis in the grafts or in the native segments that count.' : 'Coronary plaque without stenosis.');
+    const open = R.grafts.filter((g, i) => F.grafts[i] === 0).map(g => g.name); if (open.length) lines.push(join(open) + (open.length > 1 ? ' are' : ' is') + ' patent.');
+    const left = ['LM', 'LAD', 'LCX', 'RCA'].filter(k => F.excluded[k] && F.v[k] > 0);
+    if (left.length) lines.push(cap(join(left.map(k => (F.v[k] === 5 ? 'occlusion' : GN[F.v[k]] + ' stenosis') + ' of the native ' + L(k)))) + (left.length > 1 ? ' are' : ' is') + ' proximal to the bypass grafts and not counted in the score.');
     if (F.n) lines.push(s.cat === 'N' ? 'One or more coronary segments are non-diagnostic, and obstructive disease cannot be excluded.' : 'One or more coronary segments are non-diagnostic.');
     if (F.plaque && +F.p) lines.push(['', 'Mild', 'Moderate', 'Severe', 'Extensive'][F.p] + ' overall plaque burden (P' + F.p + ')' + (F.cac > 0 ? ', calcium score ' + F.cac : '') + '.');
     if (F.hrp) lines.push('High-risk plaque features' + (R.hrp.length ? ': ' + join(R.hrp) : '') + '.');
     if (F.i) lines.push((F.ffr ? 'Lesion-specific CT-FFR ' + (+F.ffr).toFixed(2) + ', ' : 'CT ischemia testing ') + { '+': F.ffr ? 'consistent with ischemia.' : 'is positive for ischemia.', '-': F.ffr ? 'without evidence of lesion-specific ischemia.' : 'is negative for ischemia.', '±': F.ffr ? 'borderline.' : 'is borderline.' }[F.i]);
-    if (F.s) lines.push('Coronary stent present.'); if (F.g) lines.push('Bypass graft present.');
+    if (F.s) lines.push('Coronary stent present.'); if (F.g && !R.grafts.length) lines.push('Bypass graft present.');
     if (F.e) lines.push(R.eWhat.length ? cap(join(R.eWhat)) + ' (modifier E).' : 'Non-atherosclerotic coronary abnormality (modifier E).');
     const a = C.advice(s.cat, +F.p || 0, F.i, $('cr-setting').value); if (a) lines.push(a);
     return lines.join('\n');
@@ -91,11 +115,12 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     C.VESSELS.forEach(k => {
       const row = $('v-' + k), q = R.v[k], main = !['RI', 'GRAFT'].includes(k), blank = F.v[k] === null && !F.excluded[k];
       $('g-' + k).value = F.v[k] === null ? '' : F.v[k];
+      if (main) $('g-' + k).options[0].textContent = F.excluded[k] ? 'Not stated' : 'Not stated, please choose';
       const why = row.querySelector('.why');
-      why.textContent = F.touched[k] ? '' : F.nonobs[k] ? 'The text only rules out a significant stenosis. Choose the grade.' : main && blank ? 'Not found in the text.' : q.note || '';
+      why.textContent = F.touched[k] ? '' : F.excluded[k] && R.bypassed[k] ? 'Left out, proximal to ' + R.bypassed[k] + '.' : F.nonobs[k] ? 'The text only rules out a significant stenosis. Choose the grade.' : main && blank ? 'Not found in the text.' : q.note || '';
       row.querySelector('.tl-src:not(.why)').textContent = !F.touched[k] && q.src ? 'Read from: ' + clip(q.src) : '';
       row.classList.toggle('flag', !F.touched[k] && !F.excluded[k] && ((main && blank) || !!(q.note && !/counts as/.test(q.note))));
-      const ex = row.querySelector('.ex'); if (ex) { ex.hidden = !F.g; if (!F.g) { F.excluded[k] = false; $('x-' + k).checked = false; } }
+      const ex = row.querySelector('.ex'); if (ex) { ex.hidden = !F.g; if (!F.g) F.excluded[k] = false; $('x-' + k).checked = !!F.excluded[k]; }
     });
     MODS.forEach(([k]) => { $('m-' + k).checked = !!F[k]; $('ms-' + k).textContent = quote(R.src[k]); });
     $('cr-cac').value = F.cac ?? ''; $('cr-sis').value = F.sis ?? ''; $('cr-ffr').value = F.ffr ?? ''; $('cr-p').value = F.p || ''; $('cr-i').value = F.i || ''; $('cr-plaque').checked = F.plaque;
@@ -111,15 +136,18 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     if (R.hrpStated && !R.hrpSame && F.hrp && R.hrp.length < 2) todo.push('High-risk plaque is stated without two named features. Confirm HRP.');
     if (!F.hrp && R.hrp.length) todo.push(R.hrp.length === 1 ? 'One high-risk feature was found (' + R.hrp[0] + '). HRP needs two.' : 'High-risk features are in different vessels. Add HRP only if two are in the same plaque.');
     if (F.ffr !== null && F.ffr !== '' && R.ffr !== null) todo.push((R.ffrAll.length > 1 ? 'CT-FFR values found: ' + R.ffrAll.join(', ') + '. The lowest was used. Confirm it' : 'CT-FFR ' + (+F.ffr).toFixed(2) + ': confirm this') + ' is the lesion-specific value, not the distal vessel value.');
-    const native = F.g && !F.gOK && ['LM', 'LAD', 'LCX', 'RCA'].some(k => F.v[k] >= 3 && !F.excluded[k]);
-    if (native) todo.push('Grafts are present with a native stenosis of 50% or more. Leave it out if a patent graft bypasses it, or tick the box under G to keep it.');
-    $('g-okrow').hidden = !F.g; $('g-ok').checked = !!F.gOK;
+    const native = F.g && !F.gOK && !R.grafts.some(g => g.to.length) && ['LM', 'LAD', 'LCX', 'RCA'].some(k => F.v[k] >= 3 && !F.excluded[k]);
+    if (native) todo.push('It is not clear which vessels are grafted. Leave out any native stenosis proximal to a graft, or tick the box under G to keep them.');
+    const lo = ['LM', 'LAD', 'LCX', 'RCA'].filter(k => F.excluded[k] && F.v[k] > 0);
+    if (lo.length) todo.push('Left out as proximal to a graft: ' + lo.map(k => C.NAMES[k] + ' (' + GN[F.v[k]] + ')').join(', ') + '. Untick below if a lesion lies beyond the graft.');
+    if (F.grafts.includes(null)) todo.push('The state of the ' + R.grafts.filter((g, i) => F.grafts[i] === null).map(g => g.name).join(', ') + ' was not read. Choose it.');
+    $('g-okrow').hidden = !F.g || R.grafts.some(g => g.to.length); $('g-ok').checked = !!F.gOK;
     if (R.noPlaque && R.plaque) todo.push('The text says both that there is plaque and that there is none. Check plaque.');
     if (R.ignored.length) todo.push('A stenosis could not be matched to a vessel: "' + clip(R.ignored[0]) + '"');
     R.notes.forEach(n => todo.push(n));
     const ul = $('cr-todo'); ul.replaceChildren(...todo.map(t => el('li', '', t)));
 
-    const ready = !!s.code && !s.needP && !native, code = $('cr-code');
+    const ready = !!s.code && !s.needP && !native && !F.grafts.includes(null), code = $('cr-code');
     code.textContent = s.code ? 'CAD-RADS ' + s.code : 'Needs your input'; code.classList.toggle('idle', !s.code);
     $('cr-copy').disabled = $('cr-copyi').disabled = !ready;
     $('cr-why').replaceChildren(...s.why.map(t => el('li', '', t)));

@@ -9,7 +9,7 @@
 
   // ---------- small helpers ----------
   const norm = s => s.replace(/\r/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u2264/g, '<=').replace(/\u2265/g, '>=')
-    .replace(/\u00a0/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\bper ?cent\b/gi, '%');
+    .replace(/\u00a0/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\bper ?cent\b/gi, '%').replace(/\s*(?:\u2192|=>|->)\s*/g, ' to ').replace(/\b([RL])-(PDA|PL[VB]?)\b/gi, '$1$2');
   function sentences(text) {
     const out = [];
     norm(text).split('\n').forEach((line, li) => {
@@ -37,9 +37,9 @@
     ['LAD', /\bleft anterior descending(?: coronary)?(?: artery)?\b|\bLAD\b/gi, 0],
     ['LAD', /\b(?:first |second |third )?diagonals?(?: branch(?:es)?)?\b|\bD[1-4]\b/gi, 1],
     ['LCX', /\b(?:left )?circumflex(?: coronary)?(?: artery)?\b|\bL?CX\b/gi, 0],
-    ['LCX', /\b(?:first |second |third )?obtuse marginals?(?: branch(?:es)?)?\b|\bOM ?-?[1-4]?\b/gi, 1],
+    ['LCX', /\b(?:first |second |third )?obtuse marginals?(?: branch(?:es)?)?\b|\bOM ?-?[1-4]?\b|\bLPDA\b|\bLPL[VB]?\b/gi, 1],
     ['RCA', /\bright coronary(?: artery)?\b|\bRCA\b/gi, 0],
-    ['RCA', /\bposterior descending(?: artery)?\b|\bR?PDA\b|\bposterolateral(?: branch(?:es)?)?\b|\bposterior left ventricular(?: branch)?\b|\bR?PL[VB]\b|\bacute marginal\b/gi, 1],
+    ['RCA', /\bposterior descending(?: artery)?\b|\bR?PDA\b|\bRPL\b|\bposterolateral(?: branch(?:es)?)?\b|\bposterior left ventricular(?: branch)?\b|\bR?PL[VB]\b|\bacute marginal\b/gi, 1],
     ['RI', /\bramus(?: intermedius| intermediate)?\b/gi, 0]
   ];
   const GRAFT_RE = /\b(?:LIMA|RIMA|SVG|vein grafts?|saphenous(?: vein)?(?: grafts?)?|bypass grafts?|arterial graft|radial (?:artery )?graft|internal (?:mammary|thoracic)(?: artery)? (?:graft|to)|jump graft|sequential graft|grafts?)\b/i;
@@ -58,9 +58,44 @@
     return out;
   }
 
+  // ---------- bypass grafts ----------
+  const CONDUIT = /\b(?:(?:free |left |right |in[- ]situ )*(?:LIMA|RIMA|LITA|RITA|internal (?:mammary|thoracic)(?: artery)?)|SVG|(?:reversed )?saphenous(?: vein)?|vein graft|radial(?: artery)?(?= ?(?:graft|to\b|-))|RAG?(?= graft)|arterial graft|jump graft|bypass graft|graft(?= (?:to|supplying)\b))s?(?:\s*(?:bypass )?(?:grafts?|conduit|bypass))?\b/gi;
+  const LINK = /^\s*(?:\(|(?:is )?(?:anastomosed |going |running |extending |attached |inserting )?(?:to|onto|into|supplying)\b|[-\/:])\s*(?:the\s+)?(?:(?:ostial|proximal|mid|middle|distal|large|small|first|second|third|a)[\s-]+)*$/i;
+  const NEXT_TARGET = /^\s*(?:,|and|&|\/|-|then|,\s*and|and then|to|sequentially to)\s*(?:to\s+)?(?:the\s+)?(?:(?:ostial|proximal|mid|distal|first|second|third)\s+)*$/i;
+  // "proximal to the graft" is a place on the native vessel, not a graft
+  const PLACE = /\b(proximal|upstream|distal|beyond|downstream|past)(?:ly)?\s*(?:to|of|from)?\s*(?:the\s+)?(?:(?:patent|bypass|graft|LIMA|RIMA|SVG|vein|its|their|site|of|coronary|distal|respective)\s+)*(?:grafts?(?:\s+(?:anastomos[ie]s|insertion|touch-?down)(?:\s+sites?)?)?|anastomos[ie]s|insertion(?: sites?)?|touch-?down|bypass(?:es)?|LIMA|RIMA|SVG)\b/gi;
+  const kindOf = x => /LIMA|LITA|left internal/i.test(x) ? 'LIMA' : /RIMA|RITA|right internal/i.test(x) ? 'RIMA' : /internal/i.test(x) ? 'IMA' : /SVG|saphen|vein/i.test(x) ? 'SVG' : /radial|\bRA/i.test(x) ? 'Radial graft' : 'Graft';
+  function graftsIn(s) {
+    const places = []; let m, masked = s;
+    PLACE.lastIndex = 0;
+    while ((m = PLACE.exec(s))) { places.push({ i: m.index, e: PLACE.lastIndex, beyond: /distal|beyond|downstream|past/i.test(m[1]) }); }
+    places.forEach(p => { masked = masked.slice(0, p.i) + ' '.repeat(p.e - p.i) + masked.slice(p.e); });
+    const all = vesselsIn(masked), units = [], used = new Set();
+    if (/aort\w* (?:valve |root )?graft|endograft|stent[- ]?graft/i.test(s)) return { units, native: all, places };
+    CONDUIT.lastIndex = 0; const cs = [];
+    while ((m = CONDUIT.exec(masked))) cs.push({ i: m.index, e: CONDUIT.lastIndex, txt: m[0] });
+    cs.forEach((c, j) => {
+      const u = { i: c.i, e: c.e, kind: kindOf(c.txt), to: [], plural: /grafts$|SVGs|LIMAs/i.test(c.txt) }, end = j + 1 < cs.length ? cs[j + 1].i : s.length;
+      const after = all.filter(v => v.i >= c.e && v.e <= end); let prev = c.e;
+      for (let n = 0; n < after.length; n++) {
+        const gap = masked.slice(prev, after[n].i);
+        if (!(n === 0 ? LINK : NEXT_TARGET).test(gap) || /native/i.test(gap)) break;
+        // "LIMA to LAD and LCx has mild stenosis": a vessel that starts its own statement is not a target
+        if (n > 0 && /^\s*(?:has|shows|demonstrates|is|contains|with)\b/i.test(masked.slice(after[n].e)) && !after[n].branch) break;
+        u.to.push(after[n]); used.add(after[n]); prev = after[n].e; u.e = after[n].e;
+        const tail = masked.slice(u.e).match(/^\)?\s*(?:bypass(?: graft)?|grafts?|vein graft)\b/i); if (tail) u.e += tail[0].length;
+      }
+      // "LAD graft", "OM1 vein graft"
+      if (!u.to.length) { const b = all.filter(v => v.e <= c.i && /^\s*(?:bypass\s*)?$/i.test(masked.slice(v.e, c.i))).pop(); if (b) { u.to.push(b); used.add(b); u.i = b.i; } }
+      units.push(u);
+    });
+    return { units, native: all.filter(v => !used.has(v)), places, masked };
+  }
+  const short = v => { const x = v.txt.replace(/\s+/g, ' '); return /anterior desc/i.test(x) ? 'LAD' : /circumflex/i.test(x) ? 'LCx' : /^right coronary/i.test(x) ? 'RCA' : /posterior desc/i.test(x) ? 'PDA' : /^(first|second|third) diag/i.test(x) ? 'D' + { f: 1, s: 2, t: 3 }[x[0].toLowerCase()] : /diag/i.test(x) ? 'diagonal' : /^(first|second|third) obt/i.test(x) ? 'OM' + { f: 1, s: 2, t: 3 }[x[0].toLowerCase()] : /obtuse/i.test(x) ? 'OM' : /postero/i.test(x) ? 'PL branch' : /ramus/i.test(x) ? 'ramus' : /^l?cx$/i.test(x) ? 'LCx' : x.toUpperCase(); };
+
   const catOf = p => p <= 0 ? 0 : p < 25 ? 1 : p < 50 ? 2 : p < 70 ? 3 : p < 100 ? 4 : 5;
   const W = { minimal: 1, minor: 1, mild: 2, moderate: 3, intermediate: 3, severe: 4, critical: 4, 'high-grade': 4, 'high grade': 4, subtotal: 4, 'sub-total': 4 };
-  const STEN = '(?:re)?stenos[ie]s|stenotic|narrowing|luminal (?:loss|reduction|compromise)|obstruction';
+  const STEN = '(?:re)?stenos(?:is|es|ed)|stenotic|narrow(?:ing|ed)|luminal (?:loss|reduction|compromise)|obstruction';
   const OTHER_ORGAN = /\b(?:aortic|mitral|tricuspid|pulmon\w+|valv\w+|carotid|renal|subclavian|spinal|foraminal|celiac|mesenteric|LVOT|outflow)\b/i;
   const NOT_STEN = /ejection|\bL?VEF\b|\bEF\b|percentile|R-?R\b|cardiac cycle|phase|gating|reconstruct|oxygen|probability|risk|regurgitant|volume change|\bECV\b/i;
 
@@ -96,14 +131,14 @@
       add(i, e, cat, m[0], note);
     }
     // "no stenosis" and "no significant stenosis"
-    const no = new RegExp('\\b(?:no(?! (?:more|greater|higher|worse) than)|without|absence of|free of|negative for)\\s+((?:[a-z-]+[ ,/]+){0,7}?)(?:' + STEN + ')', 'gi');
+    const no = new RegExp('\\b(?:no(?! (?:more|greater|higher|worse) than)|not|without|absence of|free of|negative for)\\s+((?:[a-z-]+[ ,/]+){0,7}?)(?:' + STEN + ')', 'gi');
     while ((m = no.exec(s))) {
       const mid = m[1].toLowerCase();
       if (/\b(?:with|causing|but|has|and mild|and moderate)\b/.test(mid)) continue;
       const vague = /signific|obstruct|flow|hemodynam|haemodynam|high|severe|moderate|appreciable|critical|limiting/.test(mid);
       add(m.index, no.lastIndex, vague ? null : 0, m[0], vague ? 'nonobs' : '');
     }
-    const word = new RegExp('\\b(minimal|minor|mild|moderate|intermediate|severe|critical|high[- ]grade|sub-?total)(?:(?:ly)?\\s*(?:to|-|\\/)\\s*(mild|moderate|severe))?\\s+(?:\\([^)]*\\)\\s*)?((?:[a-z-]+[ ,]+){0,4}?)(?:' + STEN + ')', 'gi');
+    const word = new RegExp('\\b(minimal|minor|mild|moderate|intermediate|severe|critical|high[- ]grade|sub-?total)(?:ly)?(?:\\s*(?:to|-|\\/)\\s*(mild|moderate|severe)(?:ly)?)?\\s+(?:\\([^)]*\\)\\s*)?((?:[a-z-]+[ ,]+){0,4}?)(?:' + STEN + ')', 'gi');
     while ((m = word.exec(s))) {
       const mid = m[3].toLowerCase();
       if (/plaque|calcif|\b(?:with|without|no|causing|and|or)\b/.test(mid)) { word.lastIndex = m.index + m[1].length; continue; }
@@ -128,10 +163,12 @@
 
   const LIST_GAP = /^[\s,/&]*(?:and|or|as well as)?[\s,]*(?:the\s+)?(?:(?:ostial|proximal|mid|middle|distal|to|and|native|segments?|of|vessels?|branch(?:es)?)[\s,/-]*)*(?:the\s+)?$/i;
   function vesselsFor(st, vs, s) {
+    const within = vs.filter(v => v.i >= st.i && v.e <= st.e); if (within.length) return within;
     const next = vs.filter(v => v.i >= st.e), prev = vs.filter(v => v.e <= st.i);
     const grow = (list, dir) => { const g = [list[0]]; for (let j = 1; j < list.length; j++) { const a = dir > 0 ? list[j - 1] : list[j], b = dir > 0 ? list[j] : list[j - 1]; if (LIST_GAP.test(s.slice(a.e, b.i))) g.push(list[j]); else break; } return g; };
     if (next.length) {
       const gap = s.slice(st.e, next[0].i);
+      if (next[0].unit && /^\s*(?:the\s+)?(?:native\s+)?$/i.test(gap)) return grow(next, 1); // "patent LIMA to LAD", "occluded SVG"
       const linked = /^[^,;.%]{0,70}\b(?:of|in|within|at|involving|along|affecting|throughout)\b[^,;.%]{0,40}$/i.test(gap);
       if (linked || !prev.length) return grow(next, 1);
     }
@@ -152,8 +189,16 @@
   // ---------- reader ----------
   function parse(text) {
     const r = { v: {}, plaque: false, noPlaque: false, amount: {}, cac: null, sis: null, pStated: null, visual: null, n: false, hrp: [], hrpStated: false,
-      ffr: null, ctp: null, s: false, g: false, e: false, eWhat: [], notes: [], src: {}, ignored: [] };
-    VESSELS.forEach(k => { r.v[k] = { cat: null, seg: '', src: '', note: '', nonobs: false, plaque: false }; });
+      grafts: [], graftAll: null, beyondClear: false, bypassed: {}, ffr: null, ctp: null, s: false, g: false, e: false, eWhat: [], notes: [], src: {}, ignored: [] };
+    VESSELS.forEach(k => { r.v[k] = { cat: null, seg: '', src: '', note: '', nonobs: false, plaque: false, list: [] }; });
+    let ctxG = null;
+    const graftFor = (u) => {
+      const name = u.kind + (u.to.length ? ' to ' + u.to.map(short).join(' and ') : '');
+      let g = r.grafts.find(x => x.name === name);
+      if (!g && !u.to.length) { const same = r.grafts.filter(x => x.kind === u.kind); if (same.length === 1) g = same[0]; else if (same.length) return null; }
+      if (!g) { g = { name, kind: u.kind, to: u.to.map(v => ({ k: v.k, branch: v.branch, txt: short(v) })), cat: null, src: '', note: '', raw: '' }; r.grafts.push(g); }
+      return g;
+    };
     const hrpByVessel = {};
     const S = sentences(text); let ctx = null, sec = '', ffrVals = [], secLine = -1;
     const src = (k, s) => { (r.src[k] = r.src[k] || []).includes(s) || r.src[k].push(s); };
@@ -162,16 +207,17 @@
       if (o.blank) { ctx = null; if (sec !== 'cac') sec = ''; return; }
       let s = o.t; const low = s.toLowerCase();
       const first = idx === 0 || S[idx - 1].li !== o.li;
-      let vs = vesselsIn(s);
+      const G = graftsIn(s); let vs = G.native;
 
       // headings: "LAD:" sets the vessel for what follows on that line and below it
       const hd = s.match(/^[\s\-*•\d.)]*([^:]{2,60}):/);
       if (first || (hd && vesselsIn(hd[1]).length)) {
+        ctxG = null;
         if (hd) {
-          const hv = vesselsIn(hd[1]), rest = s.slice(hd[0].length).replace(/\(.*?\)/g, '');
+          const hg = graftsIn(hd[1]), hv = hg.native, rest = s.slice(hd[0].length).replace(/\(.*?\)/g, '');
           sec = /calcium|agatston|\bCAC\b/i.test(hd[1]) ? 'cac' : /\bFFR|fractional flow/i.test(hd[1]) ? 'ffr' : /perfusion|\bCTP\b/i.test(hd[1]) ? 'ctp' : hv.length ? (sec === 'cac' && /^[\s\d.,;]*$/.test(rest) || sec === 'ffr' && /\d?\.\d/.test(rest) && !/%|plaque|stenos/i.test(rest) ? sec : '') : /total/i.test(hd[1]) && sec === 'cac' ? 'cac' : /graft/i.test(hd[1]) ? 'graft' : /lung|chest|mediast|bone|abdom|extra-?cardiac|non-?cardiac|aorta|valve|pericard|chamber|myocard|ventric|atri|technique|history|indication|comparison|impression|conclusion/i.test(hd[1]) ? 'other' : '';
           ctx = hv.length === 1 ? hv[0].k : (hv.length ? null : ctx && /plaque|stenosis|segment|proximal|mid|distal/i.test(hd[1]) ? ctx : null);
-          if (GRAFT_RE.test(hd[1])) { ctx = 'GRAFT'; }
+          if (hg.units.length || GRAFT_RE.test(hd[1])) { ctx = null; ctxG = hg.units.length === 1 ? hg.units[0] : 'any'; }
         } else {
           const lead = vs[0]; // "LAD - ..." or a line that opens with the vessel name
           if (lead && lead.i < 5 && !lead.branch) ctx = lead.k; else if (lead) ctx = null;
@@ -179,7 +225,8 @@
         }
       } else {
         const main = [...new Set(vs.filter(v => !v.branch).map(v => v.k))];
-        if (main.length === 1) ctx = main[0]; else if (main.length > 1) ctx = null;
+        if (main.length === 1) { ctx = main[0]; ctxG = null; } else if (main.length > 1) { ctx = null; ctxG = null; }
+        if (G.units.length === 1 && !main.length) { ctxG = G.units[0]; ctx = null; } else if (G.units.length > 1) { ctxG = null; if (!main.length) ctx = null; }
       }
       const isFFR = /\bFFR|fractional flow reserve/i.test(s) || sec === 'ffr';
       const isCTP = /\bCTP\b|(?:CT|stress|rest)[^.]{0,20}perfusion|perfusion (?:defect|CT)/i.test(s) || sec === 'ctp';
@@ -187,7 +234,7 @@
       // a sentence about another structure ends the vessel we were in
       const elsewhere = !vs.length && /\baort|valve|annul|pericard|appendage|pulmon|carotid|\brenal|iliac|hepatic|\blungs?\b|pleur|esophag|hernia|mediastin|vertebr/i.test(s) && !/coronar|in-stent|\bstent|graft|bypass/i.test(s);
       if (elsewhere) ctx = null;
-      const coronary = vs.length > 0 || ctx !== null || /coronar|in-stent|\bstent|graft|bypass/i.test(s);
+      const coronary = vs.length > 0 || ctx !== null || ctxG !== null || /coronar|in-stent|\bstent|graft|bypass/i.test(s);
       const aorticOnly = /\baort|valv|annul|pericard|appendage|atrial|ventric|septal|pulmonary|carotid|renal|iliac|hepatic/i.test(s) && !coronary;
 
       // calcium score
@@ -272,7 +319,6 @@
       if (sec === 'other' && !/stenos|plaque|occlu/i.test(s)) return;
 
       // plaque present in which vessels, and how much
-      const graftHere = !!gm && !/\bnative\b/i.test(s);
       const pMatches = [...s.matchAll(/\bplaques?\b|atheroscl\w+|\bcalcifi(?:ed|cations?)\b|\batheroma\b/gi)];
       const pOn = pMatches.filter(m => !negated(s, m.index) && !/aort|valv|annul|pericard|node|granuloma/i.test(s.slice(Math.max(0, m.index - 28), m.index + 28)) );
       const targets = vs.length ? (ctx && vs.every(v => v.branch) ? [{ k: ctx }] : vs) : ctx ? [{ k: ctx }] : [];
@@ -285,16 +331,27 @@
       if (/\bno (?:evidence of )?(?:[a-z-]+ ){0,4}(?:plaque|atherosclero\w+)/i.test(s) && !pOn.length && !vs.length && !ctx) r.noPlaque = true;
 
       // stenosis
-      const hasV = targets.length > 0 || graftHere;
+      const units = G.units.filter(u => u.to.length || !u.plural), hasV = targets.length > 0 || G.units.length > 0 || ctxG !== null;
       const st = stenosesIn(s, hasV);
+      const beyondAt = i => { if (!G.places.length) return null; const near = G.places.slice().sort((x, y) => Math.abs(x.i - i) - Math.abs(y.i - i))[0]; return near.beyond; };
       const put = (k, c, x, seg) => {
         const q = r.v[k]; if (!q) return;
+        q.list.push({ cat: c, nonobs: c === null && x.note === 'nonobs', note: x.note, raw: x.raw, seg: seg || '', src: s, beyond: beyondAt(x.i || 0) });
         if (c === null) { if (x.note === 'nonobs') { q.nonobs = true; if (!q.src) q.src = s; } return; }
         if (q.cat === null || c > q.cat) { q.cat = c; q.src = s; q.seg = seg || ''; q.note = x.note; q.raw = x.raw; }
       };
+      const putG = (u, x) => { const g = u && graftFor(u); if (!g) { r.ignored.push(s); return; } if (x.cat === null) { if (x.note !== 'nonobs') return; if (g.cat === null) { g.nonobs = true; g.src = s; } return; } if (g.cat === null || x.cat > g.cat) { g.cat = x.cat; g.src = s; g.note = x.note || ''; g.raw = x.raw; } };
+      units.forEach(u => { if (u.to.length) { const g = graftFor(u); if (g && !g.src) g.src = s; } });
+      const allGrafts = /\b(?:all|both|the|three|four|two|bypass|coronary)\b[^.]{0,30}\bgrafts\b/i.test(s) && !units.length;
+      const items = [...vs.map(v => Object.assign({}, v)), ...units.map(u => ({ i: u.i, e: u.e, unit: u, k: 'G' }))].sort((x, y) => x.i - y.i);
       st.forEach(x => {
-        if (graftHere) { put('GRAFT', x.cat, x, ''); return; }
-        let hit = vs.length ? vesselsFor(x, vs, s) : [];
+        let hit = items.length ? vesselsFor(x, items, G.masked || s) : [];
+        const gs = hit.filter(h => h.unit); hit = hit.filter(h => !h.unit);
+        if (gs.length) gs.forEach(h => putG(h.unit, x));
+        else if (!hit.length && !items.length && allGrafts) { r.graftAll = Math.max(r.graftAll || 0, x.cat || 0); return; }
+        else if (!hit.length && !items.length && ctxG && ctxG !== 'any') { putG(ctxG, x); return; }
+        else if (!hit.length && G.places.some(p => p.beyond) && !vs.length) { if (x.cat === 0) r.beyondClear = true; else if (x.cat) r.ignored.push(s); return; }
+        if (gs.length && !hit.length) return;
         if (ctx && hit.length && hit.every(v => v.branch)) hit = [{ k: ctx, seg: hit[0].txt }];
         if (!hit.length && ctx) { const sg = s.slice(Math.max(0, x.i - 90)).match(/\b(ostial|proximal|mid|distal)\b/i); hit = [{ k: ctx, seg: sg ? sg[1].toLowerCase() : '' }]; }
         if (!hit.length) {
@@ -304,13 +361,35 @@
         }
         hit.forEach(v => put(v.k, x.cat, x, v.seg));
       });
-      // "normal", "patent", "unremarkable" with nothing else said
-      if (!st.length && targets.length && !pOn.length && /\b(?:normal(?! (?:origin|course|caliber|variant))|unremarkable|widely patent|patent|no (?:plaque|disease|atherosc\w+|significant abnormality)|free of disease)\b/i.test(s) && !/\babnormal\b/i.test(s)) {
-        if (graftHere) put('GRAFT', 0, { raw: '', note: '' }, '');
-        else targets.forEach(v => { if (r.v[v.k].cat === null) put(v.k, 0, { raw: '', note: '' }, ''); });
+      // "normal", "patent", "unremarkable"
+      const okRe = /\b(?:normal(?! (?:origin|course|caliber|variant))|unremarkable|(?:widely |fully )?patent|no (?:plaque|disease|atherosc\w+|significant abnormality)|free of disease)\b/i, ok = s.match(okRe);
+      const fine = ok && !/\babnormal\b|\b(?:not|non-?|no longer) ?patent\b/i.test(s) ? { cat: 0, raw: '', note: '', i: ok.index, e: ok.index + ok[0].length } : null;
+      if (fine) {
+        if (allGrafts) { if (r.graftAll === null) r.graftAll = 0; }
+        else if (units.length) { let h = vesselsFor(fine, items, G.masked || s).filter(x => x.unit); if (h.length) h.forEach(x => putG(x.unit, fine)); }
+        else if (ctxG && ctxG !== 'any' && !vs.length && !G.places.length) putG(ctxG, fine);
+        if (G.places.some(p => p.beyond) && !vs.length && !st.some(x => x.cat)) r.beyondClear = true;
+        else if (!units.length && !st.length && targets.length && !pOn.length) targets.forEach(v => { if (r.v[v.k].cat === null) put(v.k, 0, fine, ''); });
       }
+      if (/\b(?:not|non-?|no longer) ?patent\b/i.test(s) && units.length === 1) putG(units[0], { cat: 5, raw: 'not patent', note: '' });
+      if (/\batretic\b|string sign/i.test(s) && units.length) r.notes.push('An atretic graft is mentioned. Check that graft and the native vessel behind it.');
       if (!st.length && /\b(?:normal coronary arteries|coronary arteries are normal|no (?:evidence of )?coronary artery disease)\b/i.test(s)) r.allNo = 'none';
     });
+
+    // Grafts: only the graft itself and the native vessel from the anastomosis on are scored
+    if (r.graftAll !== null) { r.grafts.forEach(g => { if (g.cat === null || r.graftAll > g.cat && r.graftAll > 0) { g.cat = r.graftAll; g.src = g.src || 'Stated for all grafts.'; } }); if (!r.grafts.length) r.v.GRAFT.cat = r.graftAll; }
+    const to = k => r.grafts.filter(g => g.to.some(x => x.k === k && !(k === 'LAD' && x.branch)));
+    ['LAD', 'LCX', 'RCA', 'RI'].forEach(k => {
+      const gs = to(k).filter(g => g.cat !== null), q = r.v[k]; if (!gs.length) { if (to(k).length) (r.unread = r.unread || []).push(to(k)[0].name); return; } // a graft whose state is unknown protects nothing
+      const past = q.list.filter(x => x.beyond === true || x.beyond === null && /distal/.test(x.seg)), before = q.list.filter(x => !past.includes(x));
+      const worst = l => l.reduce((a, x) => x.cat !== null && (a === null || x.cat > a.cat) ? x : a, null), b = worst(before), p = worst(past);
+      const by = gs.map(g => g.name).join(', ');
+      if (p && p.cat > 0) { q.cat = p.cat; q.src = p.src; q.seg = p.seg; q.raw = p.raw; q.note = p.beyond === null ? 'taken as beyond the graft, so it counts' : p.note; q.nonobs = false; if (b && b.cat > 0) r.leftOut = (r.leftOut || []).concat([{ k, cat: b.cat, by }]); }
+      else { r.bypassed[k] = by; q.nonobs = false; if (b) { q.cat = b.cat; q.src = b.src; q.seg = b.seg; q.note = b.note; } }
+    });
+    if (r.bypassed.LAD || to('LAD').some(g => g.cat !== null) ? to('LCX').some(g => g.cat !== null) : false) r.bypassed.LM = 'grafts to both the LAD and LCx';
+    const cats = r.grafts.filter(g => g.cat !== null);
+    if (cats.length) { const w = cats.reduce((a, g) => g.cat > a.cat ? g : a); r.v.GRAFT = Object.assign(r.v.GRAFT, { cat: w.cat, src: w.src, note: w.note }); }
 
     if (ffrVals.length) { r.ffr = Math.min(...ffrVals); r.ffrAll = [...new Set(ffrVals)]; }
     const singles = Object.values(hrpByVessel).some(x => x.size >= 2);
@@ -352,11 +431,11 @@
     if (vague.length && max < 2 && !f.n) return { code: null, needGrade: true, why, miss, max, top, vague };
     let cat;
     const hasPlaque = f.plaque;
-    if (max === 5) { cat = '5'; why.push(`Total occlusion of the ${top.map(k => NAMES[k]).join(' and ')}: CAD-RADS 5.`); }
+    if (max === 5) { cat = '5'; why.push(`Total occlusion of the ${top.map(k => k === 'GRAFT' && f.graftName || NAMES[k]).join(' and ')}: CAD-RADS 5.`); }
     else if (use('LM') >= 3) { cat = '4B'; why.push('Left main stenosis of 50% or more: CAD-RADS 4B.'); }
     else if (max === 4 && ['LAD', 'LCX', 'RCA'].every(k => use(k) === 4)) { cat = '4B'; why.push('Stenosis of 70% or more in all three vessels: CAD-RADS 4B.'); }
-    else if (max === 4) { cat = '4A'; why.push(`Worst stenosis is 70-99% (${top.map(k => NAMES[k]).join(', ')}): CAD-RADS 4A.`); }
-    else if (max >= 1) { cat = String(max); why.push(`Worst stenosis is ${['', '1-24%', '25-49%', '50-69%'][max]} (${top.map(k => NAMES[k]).join(', ')}): CAD-RADS ${max}.`); }
+    else if (max === 4) { cat = '4A'; why.push(`Worst stenosis is 70-99% (${top.map(k => k === 'GRAFT' && f.graftName || NAMES[k]).join(', ')}): CAD-RADS 4A.`); }
+    else if (max >= 1) { cat = String(max); why.push(`Worst stenosis is ${['', '1-24%', '25-49%', '50-69%'][max]} (${top.map(k => k === 'GRAFT' && f.graftName || NAMES[k]).join(', ')}): CAD-RADS ${max}.`); }
     else { cat = hasPlaque ? '1' : '0'; why.push(hasPlaque ? 'Plaque without stenosis: CAD-RADS 1.' : 'No plaque and no stenosis: CAD-RADS 0.'); }
     let modN = false;
     if (f.n) {
