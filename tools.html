@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-RADS 2.0 and ECV calculators | Prashant Nagpal, MD</title>
+<meta name="description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, or calculate ECV with published normal values.">
+<link rel="canonical" href="https://prashantnagpalmd.com/tools.html">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="CAD-RADS 2.0 and ECV calculators | Prashant Nagpal, MD">
+<meta property="og:description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, or calculate ECV with published normal values.">
+<meta property="og:url" content="https://prashantnagpalmd.com/tools.html">
+<meta property="og:image" content="https://prashantnagpalmd.com/assets/card-heart.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prashant Nagpal, MD, cardiovascular radiologist, with a stippled illustration of the heart">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@pnagpalMD">
+<meta name="theme-color" content="#0E1A24">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/tools.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="index.html">Prashant Nagpal<small>MD</small></a>
+<nav class="nav" aria-label="Main"><a href="index.html#work">Research</a><a href="index.html#industry">Advisory work</a><a href="index.html#publications">Publications</a><a href="index.html#talks">Teaching</a><a href="tools.html" aria-current="page">Tools</a><a href="better-daily.html">The Better Daily</a></nav>
+<a class="btn btn-dark head-cv" href="Prashant-Nagpal-CV.pdf" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.2m0 0L4.8 6.6M8 9.7l3.2-3.1M2 11.5v2.5h12v-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>CV</a>
+</div></header>
+<main id="main"><div class="wrap tl">
+<section class="tl-hero">
+ <h1>Cardiac imaging tools</h1>
+ <p>Small calculators for people who read cardiac CT and MRI. Paste or type, check what was read, and copy the result into your report.</p>
+ <div class="tl-phi" role="note"><b>Do not enter patient information.</b> No names, record or accession numbers, dates of birth or exam dates. Report text and measurements are processed in your own browser and are not sent or stored, but removing identifiers is the user's responsibility.</div>
+ <div class="tabs" role="tablist" aria-label="Tools">
+  <button role="tab" id="tab-cad-rads" aria-controls="cad-rads" aria-selected="true">CAD-RADS 2.0</button>
+  <button role="tab" id="tab-ecv" aria-controls="ecv" aria-selected="false" tabindex="-1">ECV</button>
+ </div>
+</section>
+
+<section role="tabpanel" id="cad-rads" aria-labelledby="tab-cad-rads">
+ <div class="tl-grid">
+  <div class="tl-in">
+   <label class="tl-lab" for="cr-text">Findings from the coronary CT report</label>
+   <textarea id="cr-text" rows="11" spellcheck="false" autocomplete="off" placeholder="Paste the coronary findings here, without any patient information."></textarea>
+   <label class="tl-ack"><input type="checkbox" id="cr-ack"> <span>I have removed all patient information from this text.</span></label>
+   <div class="tl-warn" id="cr-phi" role="alert" hidden></div>
+   <div class="tl-btns"><button type="button" class="btn btn-dark" id="cr-read">Get CAD-RADS</button><button type="button" class="btn btn-line" id="cr-ex">Try an example</button><button type="button" class="tl-link" id="cr-clear">Clear</button></div>
+  </div>
+
+  <div class="tl-out" aria-live="polite">
+   <div class="tl-res" id="cr-res">
+    <p class="tl-cap">CAD-RADS 2.0</p>
+    <p class="tl-code" id="cr-code">Waiting for findings</p>
+    <ul class="tl-todo" id="cr-todo"></ul>
+    <div class="tl-btns"><button type="button" class="btn btn-amber" id="cr-copy" disabled>Copy score</button><button type="button" class="btn btn-ghost" id="cr-copyi" disabled>Copy impression</button></div>
+   </div>
+   <div class="tl-imp" id="cr-impwrap" hidden>
+    <div class="tl-row"><label class="tl-lab" for="cr-imp">Impression text</label>
+     <label class="tl-set">Management wording <select id="cr-setting"><option value="none">Leave out</option><option value="stable">Stable chest pain</option><option value="acute">Acute chest pain</option></select></label></div>
+    <textarea id="cr-imp" rows="10" spellcheck="false"></textarea>
+   </div>
+  </div>
+
+  <div class="tl-check" id="cr-check" hidden>
+   <h2>Check what was read</h2>
+   <p class="muted">The score is calculated from these fields. Change anything that is wrong and it updates.</p>
+   <h3>Worst stenosis in each vessel</h3>
+   <div id="cr-vessels"></div>
+   <h3>Plaque burden</h3>
+   <div class="tl-fields">
+    <label>Calcium score<input id="cr-cac" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label>Segment involvement score<input id="cr-sis" type="number" min="0" max="16" step="1" inputmode="numeric"></label>
+    <label>P category<select id="cr-p"><option value="">Choose</option><option value="1">P1, mild</option><option value="2">P2, moderate</option><option value="3">P3, severe</option><option value="4">P4, extensive</option><option value="omit">Leave P out</option></select></label>
+   </div>
+   <label class="tl-tick"><input type="checkbox" id="cr-plaque"> <span>Plaque is present</span></label>
+   <p class="tl-src" id="cr-psrc"></p>
+   <h3>Modifiers</h3>
+   <div id="cr-mods"></div>
+   <div class="tl-fields"><label>CT-FFR, lesion specific<input id="cr-ffr" type="number" min="0" max="1" step="0.01" inputmode="decimal"></label>
+    <label>Ischemia modifier<select id="cr-i"><option value="">Not done</option><option value="+">I+</option><option value="±">I+/-</option><option value="-">I-</option></select></label></div>
+   <p class="tl-src" id="cr-isrc"></p>
+   <h3>How the score was reached</h3>
+   <ul class="tl-why" id="cr-why"></ul>
+  </div>
+ </div>
+
+ <details class="tl-ref"><summary>Rules used and reference</summary>
+  <table><caption>Stenosis</caption><thead><tr><th>Category</th><th>Worst stenosis</th></tr></thead><tbody>
+   <tr><td>0</td><td>No plaque or stenosis</td></tr><tr><td>1</td><td>1-24%, or plaque without stenosis</td></tr><tr><td>2</td><td>25-49%</td></tr><tr><td>3</td><td>50-69%</td></tr><tr><td>4A</td><td>70-99% in one or two vessels</td></tr><tr><td>4B</td><td>Left main 50% or more, or 70% or more in three vessels</td></tr><tr><td>5</td><td>Total occlusion</td></tr><tr><td>N</td><td>Non-diagnostic segment, with nothing readable at 50% or more</td></tr></tbody></table>
+  <table><caption>Plaque burden</caption><thead><tr><th>Category</th><th>Calcium score</th><th>SIS</th><th>Visual</th></tr></thead><tbody>
+   <tr><td>P1</td><td>1-100</td><td>2 or less</td><td>Mild in 1-2 vessels</td></tr><tr><td>P2</td><td>101-300</td><td>3-4</td><td>Moderate in 1-2 vessels, or mild in 3</td></tr><tr><td>P3</td><td>301-999</td><td>5-7</td><td>Moderate in 3 vessels, or severe in 1</td></tr><tr><td>P4</td><td>1000 or more</td><td>8 or more</td><td>Severe in 2-3 vessels</td></tr></tbody></table>
+  <p>Modifiers follow in this order: N, HRP, I, S, G, E. HRP needs two or more high-risk features. Lesion-specific CT-FFR of 0.75 or less is I+, 0.76 to 0.80 is I+/-, and above 0.80 is I-. When methods for plaque burden disagree, this page starts with the calcium score, as the footnote to Table 2 advises, and tells you.</p>
+  <p>Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0: 2022 Coronary Artery Disease-Reporting and Data System. <a href="https://doi.org/10.1148/ryct.220183">doi.org/10.1148/ryct.220183</a></p>
+ </details>
+</section>
+
+<section role="tabpanel" id="ecv" aria-labelledby="tab-ecv" hidden>
+ <div class="tl-grid">
+  <div class="tl-in">
+   <div class="seg tl-seg" role="group" aria-label="Method"><button type="button" data-mode="mri" aria-pressed="true">MRI, T1</button><button type="button" data-mode="ct" aria-pressed="false">CT, HU</button><button type="button" data-mode="iodine" aria-pressed="false">CT, iodine map</button></div>
+   <div data-for="mri">
+    <h3>Scanner</h3>
+    <div class="tl-fields"><label>Field strength<select id="ev-fs"><option value="1.5">1.5 T</option><option value="3">3 T</option></select></label>
+     <label>Vendor<select id="ev-vendor"><option>GE</option><option>Siemens</option><option>Philips</option><option>Canon</option><option>Other</option></select></label></div>
+    <div class="tl-fields one"><label>Normal range to use<select id="ev-ref"></select></label></div>
+    <div class="tl-fields" id="ev-own" hidden><label>Your site mean, %<input id="ev-om" type="number" step="0.1" inputmode="decimal"></label><label>Your site SD, %<input id="ev-os" type="number" step="0.1" inputmode="decimal"></label></div>
+   </div>
+   <h3 id="ev-mh">T1 values, ms</h3>
+   <table class="tl-t1"><thead><tr><th></th><th scope="col" id="ev-c1">Before contrast</th><th scope="col" id="ev-c2">After contrast</th></tr></thead><tbody>
+    <tr><th scope="row">Myocardium</th><td><input id="ev-m1" type="number" inputmode="decimal" aria-label="Myocardium before contrast"></td><td><input id="ev-m2" type="number" inputmode="decimal" aria-label="Myocardium after contrast"></td></tr>
+    <tr><th scope="row">Blood pool</th><td><input id="ev-b1" type="number" inputmode="decimal" aria-label="Blood pool before contrast"></td><td><input id="ev-b2" type="number" inputmode="decimal" aria-label="Blood pool after contrast"></td></tr></tbody></table>
+   <div class="tl-fields one"><label>Hematocrit, 42 or 0.42<input id="ev-h" type="number" step="any" inputmode="decimal"></label></div>
+   <div class="tl-btns"><button type="button" class="btn btn-line" id="ev-ex">Try an example</button><button type="button" class="tl-link" id="ev-clear">Clear</button></div>
+  </div>
+  <div class="tl-out" aria-live="polite">
+   <div class="tl-res">
+    <p class="tl-cap">Extracellular volume</p>
+    <p class="tl-code" id="ev-code">Waiting for values</p>
+    <div class="tl-bar" id="ev-bar" hidden><div class="track"><span class="norm"></span><span class="dot"></span></div><div class="ends"><span id="ev-lo"></span><span id="ev-hi"></span></div></div>
+    <p class="tl-line" id="ev-line"></p>
+    <ul class="tl-todo" id="ev-todo"></ul>
+    <div class="tl-btns"><button type="button" class="btn btn-amber" id="ev-copy" disabled>Copy report line</button></div>
+   </div>
+   <div class="tl-imp" id="ev-txtwrap" hidden><label class="tl-lab" for="ev-txt">Report text</label><textarea id="ev-txt" rows="4" spellcheck="false"></textarea></div>
+  </div>
+ </div>
+ <details class="tl-ref"><summary>Formula, normal values and references</summary>
+  <p>MRI: ECV = (1 - hematocrit) x (1/T1 myocardium post - 1/T1 myocardium pre) / (1/T1 blood post - 1/T1 blood pre).<br>CT: ECV = (1 - hematocrit) x (HU myocardium post - pre) / (HU blood post - pre). With an iodine map, the ratio of myocardial to blood iodine replaces the HU ratio.</p>
+  <div class="tl-scroll"><table id="ev-table"><caption>Published normal ECV in adults, MRI, mid-ventricular septum</caption><thead><tr><th>Field</th><th>Vendor</th><th>Sequence</th><th>n</th><th>Mean ± SD</th><th>Normal range</th></tr></thead><tbody></tbody></table></div>
+  <p>The range is the mean plus or minus 2 SD. The 2025 table lists no GE or Canon ECV values, so for those scanners use your own site's normal values if you have them. ECV depends on sequence, field strength, scanner and software, and the SCMR authors advise each site to set its own range. Pooled means from meta-analyses are shown only as context, because the interval around a mean is not a normal range.</p>
+  <p>Kawel-Boehm N, Hetzel SJ, Ambale-Venkatesh B, et al. SCMR reference values, 2025 update, Table 90. <a href="https://doi.org/10.1016/j.jocmr.2025.101853">doi.org/10.1016/j.jocmr.2025.101853</a><br>
+  Gottbrecht M, Kramer CM, Salerno M. Native T1 and ECV in healthy adults: a meta-analysis. <a href="https://doi.org/10.1148/radiol.2018180226">doi.org/10.1148/radiol.2018180226</a><br>
+  Messroghli DR, Moon JC, Ferreira VM, et al. Consensus statement on T1, T2, T2* and ECV mapping. <a href="https://doi.org/10.1186/s12968-017-0389-8">doi.org/10.1186/s12968-017-0389-8</a><br>
+  Muthalaly RG, Tan S, Nelson AJ, et al. CT-derived ECV: systematic review and meta-analysis. <a href="https://doi.org/10.1016/j.jcct.2024.06.002">doi.org/10.1016/j.jcct.2024.06.002</a></p>
+ </details>
+</section>
+<p class="tl-fine">For imaging professionals, as an aid to reporting. These tools are in testing, have not been reviewed by the FDA, and do not replace the reader's judgment. Check every result against the images and the report before using it. Found a mistake? Email <a href="mailto:hello@prashantnagpalmd.com">hello@prashantnagpalmd.com</a>, without patient information.</p>
+</div></main>
+<footer class="site-foot" id="contact"><div class="wrap">
+<div><h2>Get in touch</h2>
+<p>For speaking invitations, research collaborations or questions about my work, email <a href="mailto:hello@prashantnagpalmd.com">hello@prashantnagpalmd.com</a>. I usually reply within a few days.</p></div>
+<div><ul>
+<li><a href="https://scholar.google.com/citations?user=OMbhBiAAAAAJ" rel="me">Google Scholar</a></li><li><a href="https://orcid.org/0000-0003-2347-034X" rel="me">ORCID</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/?term=Nagpal+Prashant%5BFull+Author+Name%5D&sort=date">PubMed</a></li><li><a href="https://www.linkedin.com/in/prashant-nagpal-33934259" rel="me">LinkedIn</a></li><li><a href="https://x.com/pnagpalMD" rel="me">X (@pnagpalMD)</a></li></ul></div>
+<div><ul><li><a href="Prashant-Nagpal-CV.pdf" download>Download CV (PDF)</a></li><li><a href="tools.html">Cardiac imaging tools</a></li><li><a href="better-daily.html">The Better Daily</a></li>
+<li><a href="https://www.youtube.com/@thebetterdailyshow">YouTube</a></li></ul></div>
+<p class="fine">This is a personal website. Views here are my own and do not represent the University of Wisconsin–Madison. The publication list and CV refresh weekly from PubMed; last refreshed 21 December 2026.</p>
+</div></footer>
+<nav class="dock" aria-label="Quick links"><a href="index.html#work">Research</a><a href="index.html#publications">Papers</a><a href="tools.html">Tools</a><a href="better-daily.html">Better Daily</a><a class="cv" href="Prashant-Nagpal-CV.pdf" download>CV</a></nav>
+<script src="assets/site.js" defer></script><script src="assets/cadrads.js" defer></script><script src="assets/ecv.js" defer></script><script src="assets/tools.js" defer></script>
+</body></html>
