@@ -1,4 +1,4 @@
-"""Render index.html and better-daily.html from /data. Run after data changes (the weekly GitHub Action does this)."""
+"""Render index.html, better-daily.html and tools.html from /data. Run after data changes (the weekly GitHub Action does this)."""
 import json, html, os, re, sys
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = lambda f: json.load(open(os.path.join(ROOT, 'data', f), encoding='utf-8'))
@@ -55,7 +55,7 @@ def head(title, desc, path, extra='', body=''):
 
 def header(active):
     items = [('index.html#work', 'Research', 'work'), ('index.html#industry', 'Advisory work', 'industry'), ('index.html#publications', 'Publications', 'pubs'),
-             ('index.html#talks', 'Teaching', 'talks'), ('better-daily.html', 'The Better Daily', 'bd')]
+             ('index.html#talks', 'Teaching', 'talks'), ('tools.html', 'Tools', 'tools'), ('better-daily.html', 'The Better Daily', 'bd')]
     cur = ' aria-current="page"'
     nav = ''.join(f'<a href="{h}"{cur if k == active else ""}>{t}</a>' for h, t, k in items)
     return f'''<header class="site-head"><div class="wrap">
@@ -72,11 +72,11 @@ def footer():
 <div><ul>
 <li><a href="{L['scholar']}" rel="me">Google Scholar</a></li><li><a href="{L['orcid']}" rel="me">ORCID</a></li>
 <li><a href="{L['pubmed']}">PubMed</a></li><li><a href="{L['linkedin']}" rel="me">LinkedIn</a></li><li><a href="{L['x']}" rel="me">X (@pnagpalMD)</a></li></ul></div>
-<div><ul><li><a href="Prashant-Nagpal-CV.pdf" download>Download CV (PDF)</a></li><li><a href="better-daily.html">The Better Daily</a></li>
+<div><ul><li><a href="Prashant-Nagpal-CV.pdf" download>Download CV (PDF)</a></li><li><a href="tools.html">Cardiac imaging tools</a></li><li><a href="better-daily.html">The Better Daily</a></li>
 <li><a href="{L['youtube']}">YouTube</a></li></ul></div>
 <p class="fine">This is a personal website. Views here are my own and do not represent the University of Wisconsin–Madison. The publication list and CV refresh weekly from PubMed; last refreshed {e(nice_date(UPDATED))}.</p>
 </div></footer>
-<nav class="dock" aria-label="Quick links"><a href="index.html#work">Research</a><a href="index.html#publications">Papers</a><a href="better-daily.html">Better Daily</a><a class="cv" href="Prashant-Nagpal-CV.pdf" download>CV</a></nav>
+<nav class="dock" aria-label="Quick links"><a href="index.html#work">Research</a><a href="index.html#publications">Papers</a><a href="tools.html">Tools</a><a href="better-daily.html">Better Daily</a><a class="cv" href="Prashant-Nagpal-CV.pdf" download>CV</a></nav>
 '''
 
 def role_cls(r): return {'First author': 'first', 'Senior author': 'senior'}.get(r, 'co')
@@ -404,6 +404,12 @@ bd = head('The Better Daily | Prashant Nagpal, MD', 'The Better Daily: a weekly 
 
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(index)
 open(os.path.join(ROOT, 'better-daily.html'), 'w', encoding='utf-8').write(bd)
+# imaging tools: the page body lives in scripts/tools_body.html, the code in assets/cadrads.js, ecv.js and tools.js.
+# No analytics here, and the policy below stops the page from sending anything anywhere.
+CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; img-src \'self\' data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'
+TOOLS_LIVE = False  # True once testing is done: lets search engines list the page
+tl = head('CAD-RADS 2.0 and ECV calculators | Prashant Nagpal, MD', 'Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, or calculate ECV with published normal values.', '/tools.html', CSP + ('' if TOOLS_LIVE else '\n<meta name="robots" content="noindex">') + '\n<link rel="stylesheet" href="assets/tools.css">') + header('tools') + '\n' + open(os.path.join(ROOT, 'scripts', 'tools_body.html'), encoding='utf-8').read() + footer() + '<script src="assets/site.js" defer></script><script src="assets/cadrads.js" defer></script><script src="assets/ecv.js" defer></script><script src="assets/tools.js" defer></script>\n</body></html>\n'
+open(os.path.join(ROOT, 'tools.html'), 'w', encoding='utf-8').write(tl)
 # 404 page and sitemap
 nf = head('Page not found | Prashant Nagpal, MD', 'This page does not exist.', '/404.html', '<meta name="robots" content="noindex">') + header('') + '''
 <main id="main" class="notfound"><div class="wrap">
@@ -416,7 +422,7 @@ nf = re.sub(r'(href|src)="(?!https?:|mailto:|#|/)', r'\1="/', nf)
 open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(nf)
 lm = UPDATED or __import__('datetime').date.today().isoformat()
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for u, pr in [('/', '1.0'), ('/better-daily.html', '0.6'), ('/Prashant-Nagpal-CV.pdf', '0.8')]:
+for u, pr in [('/', '1.0'), ('/better-daily.html', '0.6')] + ([('/tools.html', '0.8')] if TOOLS_LIVE else []) + [('/Prashant-Nagpal-CV.pdf', '0.8')]:
     sm.append(f'  <url><loc>https://prashantnagpalmd.com{u}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>')
 sm.append('</urlset>')
 open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
