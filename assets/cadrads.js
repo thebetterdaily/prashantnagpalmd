@@ -418,6 +418,12 @@
   const pFromSIS = n => n === null || n === '' || isNaN(n) || n <= 0 ? null : n <= 2 ? 1 : n <= 4 ? 2 : n <= 7 ? 3 : 4;
   const iFromFFR = f => f === null || f === '' || isNaN(f) ? null : f <= 0.75 ? '+' : f <= 0.80 ? '±' : '-';
 
+  // P category: which methods apply, best first. With a stent the calcium score is not used, because stent metal
+  // and the stented segment make it unreliable; segments with plaque or a visual grade decide instead.
+  function plaqueMethods(o) {
+    return [[o.pStated, 'stated in the report'], o.s ? null : [pFromCAC(o.cac), 'calcium score ' + o.cac], [pFromSIS(o.sis), 'SIS ' + o.sis], [o.visual, 'plaque amounts described']].filter(x => x && x[0]);
+  }
+
   // ---------- rules ----------
   // f: {v:{LM:cat..}, excluded:{LAD:true}, plaque, p, n, hrp, i, s, g, e}
   function score(f) {
@@ -468,6 +474,6 @@
     return A ? 'ACS is very likely. Admission with cardiology consultation, and expedited angiography and revascularization if acute occlusion is suspected. ' + prev : 'Consider invasive coronary angiography, functional and/or viability assessment. ' + prev;
   }
 
-  const api = { parse, score, advice, findPHI, pFromCAC, pFromSIS, iFromFFR, VESSELS, NAMES, GRADE };
+  const api = { parse, plaqueMethods, score, advice, findPHI, pFromCAC, pFromSIS, iFromFFR, VESSELS, NAMES, GRADE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CADRADS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

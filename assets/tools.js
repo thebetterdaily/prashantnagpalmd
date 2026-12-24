@@ -40,7 +40,7 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     const m = el('div', 'tl-m'), l = el('label', 'tl-tick'), c = el('input'); c.type = 'checkbox'; c.id = 'm-' + k;
     const sp = el('span'); sp.append(el('b', '', code), document.createTextNode('  ' + text)); l.append(c, sp);
     const s = el('p', 'tl-src'); s.id = 'ms-' + k; m.append(l, s); $('cr-mods').append(m);
-    c.addEventListener('change', () => { F[k] = c.checked; update(); });
+    c.addEventListener('change', () => { F[k] = c.checked; if (k === 's') pickP(); update(); });
     if (k === 'g') { const t = el('label', 'tl-tick'), b = el('input'); b.type = 'checkbox'; b.id = 'g-ok'; t.id = 'g-okrow'; t.hidden = true; t.style.margin = '8px 0 0 30px'; t.append(b, el('span', '', 'The native stenoses kept above are not bypassed by a patent graft')); m.append(t); b.addEventListener('change', () => { F.gOK = b.checked; update(); }); }
   });
 
@@ -70,7 +70,7 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     const hits = C.findPHI(text);
     if (hits.length) { reset(); w.textContent = 'This looks like it contains ' + hits.join(', ') + '. Remove it and try again.'; w.hidden = false; $('cr-text').focus(); return; }
     if (!$('cr-ack').checked) { reset(); w.textContent = 'Please confirm that you have removed all patient information, then try again.'; w.hidden = false; $('cr-ack').focus(); return; }
-    R = C.parse(text); edited = false;
+    R = C.parse(text); edited = false; $('cr-segs').querySelectorAll('input').forEach(c => { c.checked = false; });
     F = { v: {}, excluded: {}, nonobs: {}, touched: {}, plaque: R.plaque, n: R.n, hrp: R.hrpSame || R.hrpStated, s: R.s, g: R.g, e: R.e, cac: R.cac, sis: R.sis, ffr: R.ffr, p: null, pBy: '', i: null };
     C.VESSELS.forEach(k => { F.v[k] = R.v[k].cat; F.nonobs[k] = R.v[k].nonobs && R.v[k].cat === null; });
     F.excluded = Object.fromEntries(Object.keys(R.bypassed).map(k => [k, true])); F.grafts = R.grafts.map(g => g.cat); syncGraft(); graftRows();
@@ -78,8 +78,7 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     $('cr-check').hidden = false; $('cr-impwrap').hidden = false; update();
   }
   function pickP() {
-    const c = C.pFromCAC(F.cac), s = C.pFromSIS(F.sis);
-    const o = [[R.pStated, 'stated in the report'], [c, 'calcium score ' + F.cac], [s, 'SIS ' + F.sis], [R.visual, 'plaque amounts described']].filter(x => x[0]);
+    const o = C.plaqueMethods({ pStated: R.pStated, cac: F.cac, sis: F.sis, visual: R.visual, s: F.s });
     F.p = o.length ? o[0][0] : null; F.pBy = o.length ? o[0][1] : '';
     F.pAll = o; F.pHigh = o.length ? Math.max(...o.map(x => x[0])) : null;
   }
@@ -101,7 +100,7 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     const left = ['LM', 'LAD', 'LCX', 'RCA'].filter(k => F.excluded[k] && F.v[k] > 0);
     if (left.length) lines.push(cap(join(left.map(k => (F.v[k] === 5 ? 'occlusion' : GN[F.v[k]] + ' stenosis') + ' of the native ' + L(k)))) + (left.length > 1 ? ' are' : ' is') + ' proximal to the bypass grafts and not counted in the score.');
     if (F.n) lines.push(s.cat === 'N' ? 'One or more coronary segments are non-diagnostic, and obstructive disease cannot be excluded.' : 'One or more coronary segments are non-diagnostic.');
-    if (F.plaque && +F.p) lines.push(['', 'Mild', 'Moderate', 'Severe', 'Extensive'][F.p] + ' overall plaque burden (P' + F.p + ')' + (F.cac > 0 ? ', calcium score ' + F.cac : '') + '.');
+    if (F.plaque && +F.p) lines.push(['', 'Mild', 'Moderate', 'Severe', 'Extensive'][F.p] + ' overall plaque burden (P' + F.p + (F.s && F.sis ? ', segment involvement score ' + F.sis : '') + ')' + (F.cac > 0 && !F.s ? ', calcium score ' + F.cac : '') + '.');
     if (F.hrp) lines.push('High-risk plaque features' + (R.hrp.length ? ': ' + join(R.hrp) : '') + '.');
     if (F.i) lines.push((F.ffr ? 'Lesion-specific CT-FFR ' + (+F.ffr).toFixed(2) + ', ' : 'CT ischemia testing ') + { '+': F.ffr ? 'consistent with ischemia.' : 'is positive for ischemia.', '-': F.ffr ? 'without evidence of lesion-specific ischemia.' : 'is negative for ischemia.', '±': F.ffr ? 'borderline.' : 'is borderline.' }[F.i]);
     if (F.s) lines.push('Coronary stent present.'); if (F.g && !R.grafts.length) lines.push('Bypass graft present.');
@@ -130,7 +129,9 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
     // what still needs a look
     if (s.needGrade || s.vague && s.vague.length) todo.push('Only "no significant stenosis" or similar is stated for the ' + s.vague.map(k => C.NAMES[k]).join(', ') + '. Choose the grade.');
     const missing = s.miss.filter(k => !F.nonobs[k]); if (missing.length) todo.push('Nothing was found for the ' + missing.map(k => C.NAMES[k]).join(', ') + '. Check before you copy.');
-    if (s.needP) todo.push('Plaque is present but its amount is not stated. Choose P1 to P4.');
+    const cp = F.s ? C.pFromCAC(F.cac) : null;
+    if (s.needP) todo.push(F.s ? 'Stent present, so the calcium score is not used for plaque burden. Count the segments with plaque below, or choose P1 to P4 by eye.' : 'Plaque is present but its amount is not stated. Choose P1 to P4.');
+    else if (cp && F.pBy) todo.push('Stent present: P' + F.p + ' comes from ' + F.pBy + '. The calcium score alone would give P' + cp + '.');
     C.VESSELS.forEach(k => { const q = R.v[k]; if (q.note && !F.touched[k] && !F.excluded[k] && F.v[k] !== null && !/counts as/.test(q.note)) todo.push(C.NAMES[k] + ': ' + q.note + '.'); });
     if (F.pAll && F.pBy && new Set(F.pAll.map(x => x[0])).size > 1) todo.push('Plaque methods disagree: ' + F.pAll.map(x => 'P' + x[0] + ' by ' + x[1]).join(', ') + '. Using P' + F.p + '.');
     if (R.hrpStated && !R.hrpSame && F.hrp && R.hrp.length < 2) todo.push('High-risk plaque is stated without two named features. Confirm HRP.');
@@ -164,6 +165,10 @@ CT-FFR: 0.72 distal to the proximal LAD lesion.`;
   $('cr-clear').addEventListener('click', () => { $('cr-text').value = ''; $('cr-ack').checked = false; $('cr-phi').hidden = true; reset(); });
   $('cr-cac').addEventListener('change', e => { F.cac = num(e.target.value); if (F.cac > 0) F.plaque = true; pickP(); update(); });
   $('cr-sis').addEventListener('change', e => { F.sis = num(e.target.value); if (F.sis > 0) F.plaque = true; pickP(); update(); });
+  // segment counter fills the SIS
+  const SEG = ['Left main', 'Proximal LAD', 'Mid LAD', 'Distal LAD', 'D1', 'D2', 'Proximal LCx', 'Mid or distal LCx', 'OM1', 'OM2', 'Ramus', 'Proximal RCA', 'Mid RCA', 'Distal RCA', 'PDA', 'PL branch'];
+  SEG.forEach(n => { const l = el('label', 'tl-tick'), c = el('input'); c.type = 'checkbox'; l.append(c, el('span', '', n)); $('cr-segs').append(l); });
+  $('cr-segs').addEventListener('change', () => { const n = $('cr-segs').querySelectorAll('input:checked').length; F.sis = n || null; if (n) F.plaque = true; pickP(); update(); });
   $('cr-p').addEventListener('change', e => { F.p = e.target.value === 'omit' ? 'omit' : +e.target.value || null; F.pBy = ''; update(); });
   $('cr-plaque').addEventListener('change', e => { F.plaque = e.target.checked; update(); });
   $('cr-ffr').addEventListener('change', e => { F.ffr = num(e.target.value); F.i = C.iFromFFR(F.ffr) || ''; update(); });
