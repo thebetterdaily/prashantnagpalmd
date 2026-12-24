@@ -3,7 +3,7 @@ const C = require('../assets/cadrads.js');
 function auto(t) {
   const r = C.parse(t), v = {}; C.VESSELS.forEach(k => v[k] = r.v[k].cat);
   const pc = C.pFromCAC(r.cac), ps = C.pFromSIS(r.sis);
-  const p = r.pStated || pc || ps || r.visual;
+  const p = (C.plaqueMethods({ pStated: r.pStated, cac: r.cac, sis: r.sis, visual: r.visual, s: r.s })[0] || [])[0];
   const i = C.iFromFFR(r.ffr) || r.ffrQual || r.ctp || null;
   const s = C.score({ v, excluded: Object.fromEntries(Object.keys(r.bypassed).map(k => [k, true])), plaque: r.plaque, p, n: r.n, hrp: r.hrpStated || r.hrpSame, i, s: r.s, g: r.g, e: r.e, nonobs: Object.fromEntries(C.VESSELS.map(k => [k, r.v[k].nonobs])) });
   return { code: s.code, r, s };
@@ -46,7 +46,9 @@ CT-FFR: 0.72 distal to the LAD lesion.`, '4A/P3/HRP/I+'],
 ['explicit P', `LAD: calcified plaque with mild stenosis. LCx: normal. RCA: normal. LM: normal. Overall plaque burden is moderate.`, '2/P2'],
 ['no stent', `No prior stents or bypass grafts. LAD: mild stenosis, calcified plaque. LCx normal. RCA normal. LM normal. CAC 50.`, '2/P1'],
 ['mild plaque mod stenosis', `LAD: Mild calcified plaque in the mid LAD resulting in moderate stenosis. LCx: normal. RCA: normal. LM: normal.`, '3/P1'],
-['instent', `LAD: Patent stent in the mid LAD with 70-99% in-stent restenosis. LM: normal. LCx: calcified plaque, <25% stenosis. RCA: normal. CAC 420.`, '4A/P3/S'],
+['instent', `LAD: Patent stent in the mid LAD with 70-99% in-stent restenosis. LM: normal. LCx: calcified plaque, <25% stenosis. RCA: normal. CAC 420.`, '4A/P?/S'],
+['stent uses SIS', `LAD: Patent stent in the mid LAD. Calcified plaque, 25-49% stenosis. LM, LCx, RCA normal. CAC 1200. SIS 4.`, '2/P2/S'],
+['stent uses visual', `RCA: Patent stent. Mild calcified plaque with 1-24% stenosis. LAD: moderate calcified plaque with 25-49% stenosis. LM and LCx normal. CAC 900.`, '2/P2/S'],
 ['small vessel', `LAD: mild stenosis with calcified plaque; D2 is less than 1.5 mm and non-diagnostic. LCx normal. RCA normal. LM normal. CAC 60.`, '2/P1'],
 ['multi-line cac', `CORONARY CALCIUM SCORE:\nLM: 0\nLAD: 120\nLCx: 30\nRCA: 95\nTotal: 245\n\nCORONARY CTA:\nLM: Normal.\nLAD: Calcified plaque, mild (25-49%) stenosis.\nLCx: Calcified plaque, minimal (1-24%) stenosis.\nRCA: Calcified plaque, moderate (50-69%) stenosis.`, '3/P2'],
 ['stenosis then without', `The LAD demonstrates moderate stenosis without high-risk plaque features. LM, LCx and RCA are normal. Mixed plaque. SIS 3.`, '3/P2'],
@@ -122,7 +124,7 @@ T.push(
 Native vessels: Left main 80% stenosis. LAD occluded in the proximal segment. LCx 90% proximal stenosis. RCA occluded in the mid segment.
 Agatston score 2450.`,'2/P4/G'],
 ['3',`LIMA to LAD and SVG to PDA are patent. No stenosis in either graft. The LCx is not grafted and has 70-99% stenosis in its proximal segment. Left main: mild stenosis. CAC 1100.`,'4A/P4/G'],
-['4',`The LIMA is anastomosed to the mid LAD and is patent. The LAD beyond the anastomosis is small but patent. Native proximal LAD: 100% occluded. RCA: patent stent, no in-stent restenosis. LCx: minimal stenosis. LM: no stenosis. CAC 980`,'1/P3/S/G'],
+['4',`The LIMA is anastomosed to the mid LAD and is patent. The LAD beyond the anastomosis is small but patent. Native proximal LAD: 100% occluded. RCA: patent stent, no in-stent restenosis. LCx: minimal stenosis. LM: no stenosis. CAC 980`,'1/P?/S/G'],
 ['5',`SVG to RCA: moderate stenosis (50-69%) at the distal anastomosis. LIMA to LAD: patent. LM, LCx: normal. CAC 640.`,'3/P3/G'],
 ['6',`No bypass grafts. LAD: moderate stenosis. LM, LCx, RCA normal. CAC 200.`,'3/P2'],
 ['7',`Prior CABG. All grafts are patent. Native three vessel disease with severe stenosis of the LAD, LCx and RCA. LM normal. CAC 1300`,'4B/P4/G'],
