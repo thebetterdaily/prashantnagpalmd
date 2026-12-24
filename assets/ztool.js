@@ -123,6 +123,8 @@
   $('zs-copy').addEventListener('click', e => copy(e.target, $('zs-rep').value, !edited && $('zs-fmt').value === 'table' ? html(last) : null));
   $('zs-copyi').addEventListener('click', e => copy(e.target, impression(last)));
 
+  $('zs-how').addEventListener('click', () => $('how-to-measure').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+
   // reference table
   [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. A single size or the mean of two is compared with the mean-diameter values. The root is cusp to commissure.'],
    ['CT, pulmonary arteries', 'ctpa', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Main PA midway between the valve and the bifurcation, branches just past the bifurcation.'],
