@@ -6,7 +6,7 @@ Static site for Prashant Nagpal, MD. Hosted on GitHub Pages; domain at Cloudflar
 - `scripts/build_site.py` writes `index.html` and `better-daily.html`; `scripts/build_cv.py` writes `Prashant-Nagpal-CV.pdf`.
 - `scripts/update.py` runs every Monday via GitHub Actions. It adds new PubMed papers and refreshes podcast, video and newsletter lists, then the pages and CV are rebuilt and committed.
 
-- `tools.html` (CAD-RADS 2.0 and ECV) is built from `scripts/tools_body.html`; its code is `assets/cadrads.js`, `assets/ecv.js` and `assets/tools.js`. It runs in the visitor's browser and sends nothing. After any change to the CAD-RADS reader, run `node scripts/test_cadrads.js`. While testing, the page is hidden from search engines; set `TOOLS_LIVE = True` in `scripts/build_site.py` to change that.
+- `tools.html` (CAD-RADS 2.0 and ECV) is built from `scripts/tools_body.html`; its code is `assets/cadrads.js`, `assets/ecv.js` and `assets/tools.js`. It runs in the visitor's browser and sends nothing. The Z-score tab is `assets/zscore.js` (equations and reader) and `assets/ztool.js` (page). After any change, run `node scripts/test_cadrads.js` and `node scripts/test_zscore.js`. While testing, the page is hidden from search engines; set `TOOLS_LIVE = True` in `scripts/build_site.py` to change that.
 
 No co-author or trainee names are stored or shown. To add a talk, award or role, edit the JSON in `data/` and run the two build scripts (or ask Claude).
 

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAD-RADS 2.0 and ECV calculators | Prashant Nagpal, MD</title>
-<meta name="description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, or calculate ECV with published normal values.">
+<title>CAD-RADS 2.0, Z-score and ECV calculators | Prashant Nagpal, MD</title>
+<meta name="description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, calculate aortic and pulmonary artery Z-scores in children, or calculate ECV with published normal values.">
 <link rel="canonical" href="https://prashantnagpalmd.com/tools.html">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="CAD-RADS 2.0 and ECV calculators | Prashant Nagpal, MD">
-<meta property="og:description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, or calculate ECV with published normal values.">
+<meta property="og:title" content="CAD-RADS 2.0, Z-score and ECV calculators | Prashant Nagpal, MD">
+<meta property="og:description" content="Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, calculate aortic and pulmonary artery Z-scores in children, or calculate ECV with published normal values.">
 <meta property="og:url" content="https://prashantnagpalmd.com/tools.html">
 <meta property="og:image" content="https://prashantnagpalmd.com/assets/card-heart.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/tools.css?v=03615499">
+<link rel="stylesheet" href="assets/tools.css?v=a77cd4a3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
  <div class="tl-phi" role="note"><b>Do not enter patient information.</b> No names, record or accession numbers, dates of birth or exam dates. Report text and measurements are processed in your own browser and are not sent or stored, but removing identifiers is the user's responsibility.</div>
  <div class="tabs" role="tablist" aria-label="Tools">
   <button role="tab" id="tab-cad-rads" aria-controls="cad-rads" aria-selected="true">CAD-RADS 2.0</button>
+  <button role="tab" id="tab-zscore" aria-controls="zscore" aria-selected="false" tabindex="-1">Z-scores</button>
   <button role="tab" id="tab-ecv" aria-controls="ecv" aria-selected="false" tabindex="-1">ECV</button>
  </div>
 </section>
@@ -77,6 +78,7 @@
     <label>Segment involvement score<input id="cr-sis" type="number" min="0" max="16" step="1" inputmode="numeric"></label>
     <label>P category<select id="cr-p"><option value="">Choose</option><option value="1">P1, mild</option><option value="2">P2, moderate</option><option value="3">P3, severe</option><option value="4">P4, extensive</option><option value="omit">Leave P out</option></select></label>
    </div>
+   <details class="tl-seglist"><summary>Count the segments with plaque</summary><div id="cr-segs"></div></details>
    <label class="tl-tick"><input type="checkbox" id="cr-plaque"> <span>Plaque is present</span></label>
    <p class="tl-src" id="cr-psrc"></p>
    <h3>Modifiers</h3>
@@ -95,8 +97,58 @@
   <table><caption>Plaque burden</caption><thead><tr><th>Category</th><th>Calcium score</th><th>SIS</th><th>Visual</th></tr></thead><tbody>
    <tr><td>P1</td><td>1-100</td><td>2 or less</td><td>Mild in 1-2 vessels</td></tr><tr><td>P2</td><td>101-300</td><td>3-4</td><td>Moderate in 1-2 vessels, or mild in 3</td></tr><tr><td>P3</td><td>301-999</td><td>5-7</td><td>Moderate in 3 vessels, or severe in 1</td></tr><tr><td>P4</td><td>1000 or more</td><td>8 or more</td><td>Severe in 2-3 vessels</td></tr></tbody></table>
   <p>With bypass grafts, each graft is graded like a native vessel. Native segments proximal to a graft anastomosis are left out, and segments from the anastomosis onward count. The left main is left out only when both the LAD and the LCx territory are grafted.</p>
-  <p>Modifiers follow in this order: N, HRP, I, S, G, E. HRP needs two or more high-risk features. Lesion-specific CT-FFR of 0.75 or less is I+, 0.76 to 0.80 is I+/-, and above 0.80 is I-. When methods for plaque burden disagree, this page starts with the calcium score, as the footnote to Table 2 advises, and tells you.</p>
+  <p>Modifiers follow in this order: N, HRP, I, S, G, E. HRP needs two or more high-risk features. Lesion-specific CT-FFR of 0.75 or less is I+, 0.76 to 0.80 is I+/-, and above 0.80 is I-. When methods for plaque burden disagree, this page starts with the calcium score, as the footnote to Table 2 advises, and tells you. With a coronary stent the calcium score is not used, and P comes from the segment involvement score or a visual grade. CAD-RADS leaves the choice of method to the reader.</p>
   <p>Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0: 2022 Coronary Artery Disease-Reporting and Data System. <a href="https://doi.org/10.1148/ryct.220183">doi.org/10.1148/ryct.220183</a></p>
+ </details>
+</section>
+
+<section role="tabpanel" id="zscore" aria-labelledby="tab-zscore" hidden>
+ <div class="tl-grid">
+  <div class="tl-in">
+   <label class="tl-lab" for="zs-text">Type or paste everything here, in any order</label>
+   <textarea id="zs-text" rows="6" spellcheck="false" autocomplete="off" placeholder="7 y F, 120 cm, 22 kg, CT diastole&#10;root 24 x 22, STJ 19, AAo 20, isthmus 9&#10;MPA 22 x 20, RPA 11, LPA 12"></textarea>
+   <p class="tl-src">Sizes are read as mm unless you write cm. For two diameters write 24 x 22, and for an area write 350 mm2.</p>
+   <div class="tl-warn" id="zs-phi" role="alert" hidden></div>
+   <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button></div>
+  </div>
+  <div class="tl-out" aria-live="polite">
+   <div class="tl-res">
+    <p class="tl-cap" id="zs-cap">Aorta and pulmonary arteries</p>
+    <p class="tl-code" id="zs-code">Waiting for measurements</p>
+    <ul class="tl-zlist" id="zs-list"></ul>
+    <ul class="tl-todo" id="zs-todo"></ul>
+    <div class="tl-btns"><button type="button" class="btn btn-amber" id="zs-copy" disabled>Copy report</button><button type="button" class="btn btn-ghost" id="zs-copyi" disabled>Copy impression</button></div>
+   </div>
+   <div class="tl-imp" id="zs-repwrap" hidden>
+    <div class="tl-row"><label class="tl-lab" for="zs-rep">Report text</label><label class="tl-set">Format <select id="zs-fmt"><option value="lines">Lines</option><option value="table">Table</option></select></label></div>
+    <textarea id="zs-rep" rows="15" spellcheck="false"></textarea>
+    <label class="tl-tick" id="zs-phnrow"><input type="checkbox" id="zs-phn"> <span>Add PHN echo Z-scores, to compare with an echo</span></label>
+   </div>
+  </div>
+  <div class="tl-check">
+   <h2>Patient and measurements</h2>
+   <p class="muted">Filled in from the box above. You can also type straight into these fields.</p>
+   <div class="tl-fields">
+    <label>Age<span class="tl-pair"><input id="zs-age" type="number" min="0" step="any" inputmode="decimal"><select id="zs-ageu" aria-label="Age unit"><option value="1">years</option><option value="12">months</option><option value="365.25">days</option></select></span></label>
+    <label>Sex<select id="zs-sex"><option value="">Not given</option><option value="f">Female</option><option value="m">Male</option></select></label>
+    <label>Height, cm<input id="zs-h" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label>Weight, kg<input id="zs-w" type="number" min="0" step="any" inputmode="decimal"></label>
+   </div>
+   <p class="tl-src" id="zs-bsa"></p>
+   <div class="tl-fields">
+    <label>Modality<select id="zs-mod"><option value="ct">CT</option><option value="mri">MRI</option><option value="echo">Echo</option></select></label>
+    <label id="zs-phasel">Cardiac phase<select id="zs-phase"><option value="">Not stated</option><option value="s">Systole</option><option value="d">Diastole</option></select></label>
+    <label id="zs-viewl">PA measured on<select id="zs-view"><option value="axial">Axial plane</option><option value="oblique">Sagittal or oblique plane</option></select></label>
+    <label>Compare with<select id="zs-set"><option value="auto">Matched normals</option><option value="phn">PHN echo only</option></select></label>
+   </div>
+   <div id="zs-grid"></div>
+  </div>
+ </div>
+ <details class="tl-ref"><summary>Which normal values are used, and why</summary>
+  <div class="tl-scroll"><table><thead><tr><th>Scan</th><th>Reference</th><th>Children</th><th>How it was measured</th></tr></thead><tbody id="zs-refs"></tbody></table></div>
+  <p>Z = (measurement - mean for body size) / SD. The normal range is Z -2 to +2. Body surface area uses the formula each study used: Haycock for CT and echo, Mosteller for MR angiography.</p>
+  <p>PHN echo values on MRI: for the root, sinotubular junction, ascending aorta, arch, isthmus and main pulmonary artery, the average MRI size falls within about 0.8 Z of the PHN average between a BSA of 0.6 and 1.7 m2. For the branch pulmonary arteries it does not. An average MRI branch pulmonary artery scores up to about +2.3 on PHN, so PHN can make a normal branch look dilated. The MR angiography studies did not include children under 2 years, so PHN is used there and marked.</p>
+  <p id="zs-cites"></p>
  </details>
 </section>
 
@@ -153,5 +205,5 @@
 <p class="fine">This is a personal website. Views here are my own and do not represent the University of Wisconsin–Madison. The publication list and CV refresh weekly from PubMed; last refreshed 21 December 2026.</p>
 </div></footer>
 <nav class="dock" aria-label="Quick links"><a href="index.html#work">Research</a><a href="index.html#publications">Papers</a><a href="tools.html">Tools</a><a href="better-daily.html">Better Daily</a><a class="cv" href="Prashant-Nagpal-CV.pdf" download>CV</a></nav>
-<script src="assets/site.js" defer></script><script src="assets/cadrads.js?v=27590ef5" defer></script><script src="assets/ecv.js?v=b95e17cb" defer></script><script src="assets/tools.js?v=0e4cbcbc" defer></script>
+<script src="assets/site.js" defer></script><script src="assets/cadrads.js?v=13e14f88" defer></script><script src="assets/ecv.js?v=b95e17cb" defer></script><script src="assets/zscore.js?v=8b6ddf66" defer></script><script src="assets/tools.js?v=e2c457f9" defer></script><script src="assets/ztool.js?v=d59bb239" defer></script>
 </body></html>
