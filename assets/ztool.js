@@ -6,7 +6,9 @@
   const num = v => v === '' || isNaN(+v) || +v <= 0 ? null : +v, f1 = x => x.toFixed(1), zt = z => { const a = Math.abs(z).toFixed(1); return (a === '0.0' ? '' : z > 0 ? '+' : '-') + a; };
   const MODN = { ct: 'CT', mri: 'MRI', echo: 'echocardiography' }, PH = { s: 'systole', d: 'diastole' };
   const EX = '7 y F, 120 cm, 22 kg, CT diastole\naortic root 24 x 22, STJ 17, ascending 18 x 17\nprox arch 13, distal arch 11, isthmus 8, diaphragm 10\nMPA 20 x 18, RPA 11, LPA 12';
-  let M = {}, notes = [], unread = [], edited = false, last = null;
+  let M = {}, notes = [], unread = [], edited = false, last = null, stat = 'mean', textStat = null;
+  const HINT = { mean: 'The average of your two diameters. The usual choice.', max: 'Your longer diameter against longest-diameter normals. For a dilated vessel.', min: 'Your shorter diameter against shortest-diameter normals. For a narrow vessel.' };
+  const setStat = s => { stat = s; document.querySelectorAll('#zs-stat button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s))); };
 
   // one row per site, in anatomical order
   let grp = '';
@@ -21,7 +23,7 @@
   });
 
   const P = () => { const a = num($('zs-age').value); return { age: $('zs-age').value === '' ? null : (a || 0) / +$('zs-ageu').value, sex: $('zs-sex').value || null, h: num($('zs-h').value), w: num($('zs-w').value), bsa: P.bsa || null }; };
-  const O = () => ({ mod: $('zs-mod').value, phase: $('zs-phase').value || null, view: $('zs-view').value, set: $('zs-set').value });
+  const O = () => ({ mod: $('zs-mod').value, phase: $('zs-phase').value || null, stat, view: $('zs-view').value, set: $('zs-set').value });
 
   function fromText() {
     const t = $('zs-text').value, w = $('zs-phi'); w.hidden = true; edited = false;
@@ -30,6 +32,7 @@
     if (r.age !== null) { const d = r.age * 365.25, u = d < 60 ? [365.25, Math.round(d)] : r.age < 2 && Math.abs(r.age * 12 - Math.round(r.age * 12)) < 0.02 ? [12, Math.round(r.age * 12)] : [1, Math.round(r.age * 100) / 100]; $('zs-ageu').value = String(u[0]); $('zs-age').value = u[1]; } else $('zs-age').value = '';
     $('zs-sex').value = r.sex || ''; $('zs-h').value = r.h ? Math.round(r.h * 10) / 10 : ''; $('zs-w').value = r.w ? (r.w >= 10 ? Math.round(r.w * 10) / 10 : Math.round(r.w * 100) / 100) : '';
     if (r.mod) $('zs-mod').value = r.mod; else if (/\d/.test(t)) notes.push('No modality was given. ' + $('zs-mod').selectedOptions[0].text + ' is selected.');
+    if (r.stat !== textStat) { textStat = r.stat; setStat(r.stat || 'mean'); }
     $('zs-phase').value = r.phase || ''; if (r.view) $('zs-view').value = r.view;
     fill(); calc();
   }
@@ -52,10 +55,11 @@
     const b = Z.bsaFor(p), bm = Z.bsaFor(p, 'mosteller'), rs = results(p, o), done = rs.filter(q => q.z !== null), bad = done.filter(off);
     $('zs-bsa').textContent = p.bsa ? 'BSA ' + p.bsa + ' m2, as typed.' : b ? 'BSA ' + b.toFixed(2) + ' m2 (Haycock)' + (o.mod === 'mri' && o.set === 'auto' ? ', ' + bm.toFixed(2) + ' m2 (Mosteller)' : '') + '.' : '';
     $('zs-phasel').hidden = o.mod !== 'ct' || o.set === 'phn'; $('zs-viewl').hidden = o.mod !== 'mri' || o.set === 'phn'; $('zs-phnrow').hidden = o.mod === 'echo' || o.set === 'phn';
+    { const ct = o.mod === 'ct' && o.set === 'auto'; $('zs-stat').hidden = !ct; $('zs-stath').textContent = ct ? HINT[stat] + (stat === 'mean' ? '' : (Object.keys(M).some(k => k !== 'root' && M[k].d1 && !M[k].d2) ? ' A single number is taken as the ' + (stat === 'max' ? 'longest' : 'shortest') + '.' : '') + (M.root ? ' The root has mean normals only, so it stays on the mean.' : '')) : o.mod === 'mri' && o.set === 'auto' ? 'MRI: the shorter diameter is used for the aorta, because its normals were built that way.' : ''; }
     Z.SITES.forEach(s => {
       const row = $('z-' + s.k), q = rs.find(x => x.k === s.k && !x.area), a = rs.find(x => x.k === s.k && x.area), res = row.querySelector('.res'), bar = row.querySelector('.zb');
       row.classList.toggle('off', !!(q && off(q) || a && off(a))); res.replaceChildren(); bar.hidden = !(q && q.z !== null);
-      const line = x => { if (x.z === null) return res.append(el('span', '', (x.area ? 'Area ' + x.x + ' mm2: ' : '') + (b ? 'no normal value for this site and age' : 'needs height and weight'))); res.append(el('b', '', (x.area ? 'Area ' + x.x + ' mm2, ' : '') + 'Z ' + zt(x.z)), el('span', '', 'normal ' + (x.area ? Math.round(x.lo) + '-' + Math.round(x.hi) : f1(x.lo) + '-' + f1(x.hi)) + ', ' + Z.REFS[x.ref].short + (x.phn ? '. PHN Z ' + zt(x.phn.z) : ''))); };
+      const line = x => { if (x.z === null) return res.append(el('span', '', (x.area ? 'Area ' + x.x + ' mm2: ' : '') + (b ? 'no normal value for this site and age' : 'needs height and weight'))); res.append(el('b', '', (x.area ? 'Area ' + x.x + ' mm2, ' : '') + 'Z ' + zt(x.z)), el('span', '', 'normal ' + (dn(x) ? dn(x) + ' ' : '') + (x.area ? Math.round(x.lo) + '-' + Math.round(x.hi) : f1(x.lo) + '-' + f1(x.hi)) + ', ' + Z.REFS[x.ref].short + (x.phn ? '. PHN Z ' + zt(x.phn.z) : ''))); };
       if (q) line(q); if (a) line(a);
       if (q && q.z !== null) bar.querySelector('.d').style.left = Math.max(2, Math.min(98, 50 + q.z * 10)) + '%';
     });
@@ -84,9 +88,10 @@
   function head(r) {
     const a = r.p.age, yrs = a === null ? '' : a < 60 / 365.25 ? Math.round(a * 365.25) + '-day-old' : a < 2 ? Math.round(a * 12) + '-month-old' : Math.floor(a + 1e-6) + '-year-old';
     const who = [yrs + (r.p.sex ? (yrs ? ' ' : '') + (r.p.sex === 'f' ? 'female' : 'male') : ''), r.p.h ? $('zs-h').value + ' cm' : '', r.p.w ? $('zs-w').value + ' kg' : '', bsaText(r)].filter(Boolean).join(', ');
-    return ['Aorta and pulmonary artery dimensions, ' + MODN[r.o.mod] + (r.o.mod !== 'ct' ? '' : r.o.phase ? ', ' + PH[r.o.phase] : r.done.some(q => q.ref === 'ctao' || q.ref === 'ctpa') ? ' (phase not stated, systolic normals)' : ''), cap(who)];
+    return ['Aorta and pulmonary artery dimensions, ' + MODN[r.o.mod] + (r.o.mod !== 'ct' ? '' : r.o.phase ? ', ' + PH[r.o.phase] : r.done.some(q => q.dia) ? ' (phase not stated, systolic normals)' : '') + (r.done.some(q => q.dia) ? ', ' + ({ max: 'longest', min: 'shortest' }[r.o.stat] || 'mean') + ' diameters' : ''), cap(who)];
   }
-  const range = q => q.area ? Math.round(q.lo) + '-' + Math.round(q.hi) + ' mm2' : f1(q.lo) + '-' + f1(q.hi) + ' mm';
+  const dn = q => stat !== 'mean' && q.dia && q.stat !== stat ? q.dia : ''; // the heading names the diameter, so only an exception is named again
+  const range = q => (dn(q) ? dn(q) + ' ' : '') + (q.area ? Math.round(q.lo) + '-' + Math.round(q.hi) + ' mm2' : f1(q.lo) + '-' + f1(q.hi) + ' mm');
   const showPHN = r => $('zs-phn').checked && r.o.mod !== 'echo' && r.o.set !== 'phn';
   const refs = r => [...new Set(r.done.map(q => q.ref).concat(showPHN(r) && r.done.some(q => q.phn) ? ['phn'] : []))].map(k => Z.REFS[k]);
   function rows(r) { return r.rs.map(q => [q.site.name + (q.area ? ' area' : ''), size(q), q.z === null ? 'n/a' : zt(q.z), q.z === null ? 'n/a' : range(q), q.phn ? zt(q.phn.z) : '', q]); }
@@ -94,6 +99,7 @@
     const big = r.bad.filter(q => q.z > 0), small = r.bad.filter(q => q.z < 0), one = q => nm(q) + ' (' + size(q) + ', Z ' + zt(q.z) + ')', l = [];
     if (big.length) l.push('Enlarged ' + join(big.map(one)) + '.'); if (small.length) l.push('Small ' + join(small.map(one)) + '.');
     const ok = r.done.filter(q => !off(q)); if (ok.length) l.push(r.bad.length ? 'Other measured segments are within normal limits for body size.' : cap(join(ok.map(nm))) + (ok.length > 1 ? ' are' : ' is') + ' within normal limits for body size.');
+    if (r.o.stat !== 'mean' && r.done.some(q => q.stat === r.o.stat)) l.push('Z-scores are for the ' + (r.o.stat === 'max' ? 'longest' : 'shortest') + ' diameter' + (r.done.some(q => q.k === 'root' && !q.area) ? ' (root: mean).' : '.'));
     return l.join(' ');
   }
   function report(r) {
@@ -116,22 +122,22 @@
 
   let timer; $('zs-text').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(fromText, 250); });
   $('zs-ex').addEventListener('click', () => { $('zs-text').value = EX; fromText(); });
-  $('zs-clear').addEventListener('click', () => { $('zs-text').value = ''; $('zs-phase').value = ''; fromText(); });
+  $('zs-clear').addEventListener('click', () => { $('zs-text').value = ''; $('zs-phase').value = ''; setStat('mean'); fromText(); });
   ['zs-age', 'zs-h', 'zs-w'].forEach(i => $(i).addEventListener('input', () => { edited = false; calc(); }));
   ['zs-ageu', 'zs-sex', 'zs-mod', 'zs-phase', 'zs-view', 'zs-set', 'zs-fmt', 'zs-phn'].forEach(i => $(i).addEventListener('change', () => { edited = false; if (i === 'zs-mod') notes = notes.filter(n => !/^No modality|^The CT ref/.test(n)); calc(); }));
   $('zs-rep').addEventListener('input', () => { edited = true; });
   $('zs-copy').addEventListener('click', e => copy(e.target, $('zs-rep').value, !edited && $('zs-fmt').value === 'table' ? html(last) : null));
   $('zs-copyi').addEventListener('click', e => copy(e.target, impression(last)));
 
-  $('zs-how').addEventListener('click', () => $('how-to-measure').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  document.querySelectorAll('#zs-stat button').forEach(b => b.addEventListener('click', () => { setStat(b.dataset.s); edited = false; calc(); }));
 
   // reference table
-  [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. A single size or the mean of two is compared with the mean-diameter values. The root is cusp to commissure.'],
+  [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Longest, shortest and mean diameters each have their own normals. The root has only the mean of three sinus-to-commissure diameters.'],
    ['CT, pulmonary arteries', 'ctpa', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Main PA midway between the valve and the bifurcation, branches just past the bifurcation.'],
    ['MRI, aorta', 'kaiser', '53, 2 to 20 years', 'Contrast MR angiography, shortest diameter. With two diameters, the shorter one is used.'],
-   ['MRI, pulmonary arteries', 'knobel', '69, 2 to 20 years', 'Contrast MR angiography, proximal branches, axial or oblique plane.'],
+   ['MRI, pulmonary arteries', 'knobel', '69, 2 to 20 years', 'Contrast MR angiography, width across the proximal branches, axial or oblique plane.'],
    ['MRI, aortic area', 'voges', '71, 2 to 28 years', 'Cine MRI at maximum distension, by age and sex.'],
-   ['Echo', 'phn', '3,566 enrolled, up to 18 years', 'Two-dimensional echo, indexed to the square root of BSA.']
+   ['Echo', 'phn', '3,566 enrolled, up to 18 years', 'Two-dimensional echo, one diameter, inner edge to inner edge, at its largest in systole.']
   ].forEach(([a, k, n, h]) => { const tr = el('tr'); [a, Z.REFS[k].short, n, h].forEach(x => tr.append(el('td', '', x))); $('zs-refs').append(tr); });
   ['ctao', 'ctpa', 'kaiser', 'knobel', 'voges', 'phn'].forEach(k => { const a = el('a', '', 'doi.org/' + Z.REFS[k].doi); a.href = 'https://doi.org/' + Z.REFS[k].doi; $('zs-cites').append(Z.REFS[k].cite + '. ', a, el('br')); });
   { const a = el('a', '', 'doi.org/10.1007/s00431-024-05454-1'); a.href = 'https://doi.org/10.1007/s00431-024-05454-1'; $('zs-cites').append('The 2024 correction to the CT pulmonary artery paper (183:1195-1197) replaced three figures. The tables used here did not change. ', a, el('br')); }

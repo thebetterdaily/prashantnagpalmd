@@ -48,7 +48,7 @@
   function fromLine([a, b, sd], x, bsa) { const m = a + b * Math.sqrt(bsa); return { z: (x - m) / sd, lo: m - 2 * sd, hi: m + 2 * sd, mid: m }; }
   function fromLMS(L, M, S, x) { const at = z => M * Math.pow(1 + L * S * z, 1 / L); return { z: (Math.pow(x / M, L) - 1) / (L * S), lo: at(-2), hi: at(2), mid: M }; }
 
-  /* p: {age, sex, h, w, bsa}; o: {mod:'ct'|'mri'|'echo', phase:'s'|'d', view:'axial'|'oblique', set:'auto'|'phn'}; m: {d1, d2, area} */
+  /* p: {age, sex, h, w, bsa}; o: {mod:'ct'|'mri'|'echo', phase:'s'|'d', stat:'mean'|'max'|'min' (CT only), view:'axial'|'oblique', set:'auto'|'phn'}; m: {d1, d2, area} */
   function bsaFor(p, f) { return p.bsa || (p.h && p.w ? BSA[f || 'haycock'](p.w, p.h) : null); }
   function ageOK(p, r) { return p.age === null || p.age === undefined || p.age < r.age[1] + 1 && p.age >= r.age[0]; }
   function phnZ(k, p, x) { const b = bsaFor(p), r = PHN[k]; if (!r || !b || !ageOK(p, REFS.phn)) return null; return Object.assign(fromIndexed([.5, r[0] * 10, r[1] * 10], x, b), { ref: 'phn', stat: 'diameter', x }); }
@@ -56,7 +56,10 @@
     const a = m.d1, b = m.d2, mean = b ? (a + b) / 2 : a, min = b ? Math.min(a, b) : a, out = { k };
     if (o.set !== 'phn' && o.mod === 'ct') {
       const t = CT[k] || CTPA[k], id = CT[k] ? 'ctao' : 'ctpa';
-      if (t && bsaFor(p) && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(t[o.phase || 's'].mean, mean, bsaFor(p)), { ref: id, stat: b ? 'mean of 2' : 'mean', x: mean });
+      if (t && bsaFor(p) && ageOK(p, REFS[id])) { // like is compared with like. The root has mean normals only.
+        const tab = t[o.phase || 's'], want = tab[o.stat] ? o.stat : 'mean', x = want === 'max' ? Math.max(a, b || 0) : want === 'min' ? min : mean;
+        return Object.assign(out, fromIndexed(tab[want], x, bsaFor(p)), { ref: id, stat: want, dia: { mean: 'mean', max: 'longest', min: 'shortest' }[want], x });
+      }
     }
     if (o.set !== 'phn' && o.mod === 'mri') {
       const bm = bsaFor(p, 'mosteller');
@@ -92,10 +95,12 @@
     ['mpa', /(?:main )?(?:pulmonary (?:artery|trunk)|pulm(?:onary)? (?:art(?:ery)?|trunk))|\bmain pa\b|\bmpa\b|\bpa\b/]
   ];
   function read(text) {
-    const r = { age: null, sex: null, h: null, w: null, bsa: null, mod: null, phase: null, view: null, m: {}, notes: [], unread: [] };
+    const r = { age: null, sex: null, h: null, w: null, bsa: null, mod: null, phase: null, stat: null, view: null, m: {}, notes: [], unread: [] };
     let t = ' ' + String(text).replace(/\r/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u00d7/g, 'x').replace(/mm\u00b2/g, 'mm2').replace(/cm\u00b2/g, 'cm2').replace(/m\u00b2/g, 'm2').replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d\u2033]/g, '"').toLowerCase() + ' ';
     const take = (re, f) => { const m = t.match(re); if (!m) return false; f(m); t = t.slice(0, m.index) + ' ; ' + t.slice(m.index + m[0].length); return true; };
     const N = '(\\d+(?:\\.\\d+)?)';
+    // which diameter, when the text names only one kind
+    { const lo = /\b(?:longest|max(?:imum|imal)?)\b/.test(t), sh = /\b(?:shortest|min(?:imum|imal)?)\b/.test(t); r.stat = lo === sh ? null : lo ? 'max' : 'min'; }
     // modality and phase
     if (/\bcta?\b|computed tomog/.test(t)) r.mod = 'ct'; else if (/\bc?mr[iae]?\b|\bcmr\b|magnetic/.test(t)) r.mod = 'mri'; else if (/\becho|\btte\b|\bphn\b/.test(t)) r.mod = 'echo';
     const sy = /\bsys(?:t(?:ole|olic))?\b/.test(t), di = /\bdias?(?:t(?:ole|olic))?\b/.test(t);
@@ -129,7 +134,7 @@
     const V = '(\\d+(?:\\.\\d+)?)';
     hits.forEach((h, j) => {
       let seg = t.slice(h.e, j + 1 < hits.length ? hits[j + 1].i : t.length);
-      const cut = seg.search(/[,;\n](?!\s*(?:and\s+)?min)/), own = cut >= 0 ? seg.slice(0, cut) : seg;
+      const cut = seg.search(/[,;\n](?!\s*(?:and\s+)?(?:min|shortest))/), own = cut >= 0 ? seg.slice(0, cut) : seg;
       if (/\d/.test(own)) seg = own;
       else { // "20 mm MPA, 11 mm RPA"
         const from = Math.max(j ? hits[j - 1].e : 0, ...[',', ';', '\n'].map(c => t.lastIndexOf(c, h.i - 1) + 1)), pre = t.slice(from, h.i);
@@ -139,7 +144,7 @@
       const o = { k: h.k, unit: null, dec: false };
       const ar = seg.match(new RegExp('(?:area\\s*(?:of|is|=|:)?\\s*)?' + V + '\\s*(mm2|mm\\^2|sq ?mm|cm2|cm\\^2|sq ?cm)')) || seg.match(new RegExp('area\\s*(?:of|is|=|:)?\\s*' + V));
       if (ar) { o.area = +ar[1] * (/cm/.test(ar[2] || '') ? 100 : 1); seg = seg.replace(ar[0], ' '); }
-      const mx = seg.match(new RegExp('max(?:imum|imal)?\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V)), mn = seg.match(new RegExp('min(?:imum|imal)?\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V));
+      const mx = seg.match(new RegExp('(?:longest|max(?:imum|imal)?)\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V)), mn = seg.match(new RegExp('(?:shortest|min(?:imum|imal)?)\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V));
       const tri = seg.match(new RegExp(V + '\\s*(mm|cm)?\\s*(?:x|\\*|by|\\/)\\s*' + V + '\\s*(mm|cm)?(?:\\s*(?:x|\\*|by|\\/)\\s*' + V + '\\s*(mm|cm)?)?')), one = seg.match(new RegExp(V + '\\s*(mm|cm)?'));
       if (mx && mn) { o.v = [+mx[1], +mn[1]]; const q = seg.match(/\b(mm|cm)\b/); o.unit = q ? q[1] : null; o.txt = mx[1] + mn[1]; }
       else if (tri) { o.v = [+tri[1], +tri[3]].concat(tri[5] ? [+tri[5]] : []); o.unit = tri[6] || tri[4] || tri[2] || null; o.txt = tri[0]; }
