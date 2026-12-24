@@ -76,7 +76,7 @@
    <textarea id="zs-text" rows="6" spellcheck="false" autocomplete="off" placeholder="7 y F, 120 cm, 22 kg, CT diastole&#10;root 24 x 22, STJ 19, AAo 20, isthmus 9&#10;MPA 22 x 20, RPA 11, LPA 12"></textarea>
    <p class="tl-src">Sizes are read as mm unless you write cm. For two diameters write 24 x 22, and for an area write 350 mm2.</p>
    <div class="tl-warn" id="zs-phi" role="alert" hidden></div>
-   <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button></div>
+   <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button><button type="button" class="tl-link" id="zs-how">Where to measure</button></div>
   </div>
   <div class="tl-out" aria-live="polite">
    <div class="tl-res">
@@ -111,6 +111,60 @@
    <div id="zs-grid"></div>
   </div>
  </div>
+ <section class="tl-how" id="how-to-measure" aria-labelledby="how-h">
+  <h2 id="how-h">Where and how to measure</h2>
+  <p class="muted">A Z-score is only as good as the measurement. Use the same level, plane and diameter that the normal values were built from.</p>
+  <div class="tl-fig">
+   <figure><img src="assets/measure-aorta.svg" width="520" height="660" loading="lazy" alt="Drawing of the thoracic aorta from the left front with ten numbered measuring lines, each at a right angle to the vessel. The levels are listed in the table."></figure>
+   <div><h3>Aorta</h3>
+    <table class="tl-key"><thead><tr><th>No.</th><th>Where to measure</th><th>Normals</th></tr></thead><tbody>
+     <tr><td>1</td><td><b>Annulus.</b> Hinge points of the valve leaflets.</td><td>Echo</td></tr>
+     <tr><td>2</td><td><b>Root.</b> Widest level of the sinuses.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>3</td><td><b>Sinotubular junction.</b> Where the sinuses end and the tube begins.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>4</td><td><b>Ascending aorta.</b> At the level of the right pulmonary artery.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>5</td><td><b>Distal ascending aorta.</b> Just before the brachiocephalic artery.</td><td>MRI</td></tr>
+     <tr><td>6</td><td><b>Proximal arch.</b> Just after the brachiocephalic artery.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>7</td><td><b>Distal arch.</b> Just before the left subclavian artery.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>8</td><td><b>Isthmus.</b> Just after the left subclavian artery.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>9</td><td><b>Descending aorta.</b> At the level of the left pulmonary artery.</td><td>MRI</td></tr>
+     <tr><td>10</td><td><b>Aorta at the diaphragm.</b></td><td>CT, MRI</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="tl-fig">
+   <figure><img src="assets/measure-pa.svg" width="520" height="490" loading="lazy" alt="Drawing of the main, right and left pulmonary arteries from the front with four numbered measuring lines. The levels are listed in the table."></figure>
+   <div><h3>Pulmonary arteries</h3>
+    <table class="tl-key"><thead><tr><th>No.</th><th>Where to measure</th><th>Normals</th></tr></thead><tbody>
+     <tr><td>11</td><td><b>Annulus.</b> Hinge points of the valve leaflets.</td><td>Echo</td></tr>
+     <tr><td>12</td><td><b>Main pulmonary artery.</b> Halfway between the valve and the bifurcation.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>13</td><td><b>Right pulmonary artery.</b> Just past the bifurcation.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>14</td><td><b>Left pulmonary artery.</b> Just past the bifurcation.</td><td>CT, MRI, echo</td></tr>
+    </tbody></table>
+    <p class="tl-src">The dashed level, just before the first lobar branch, is the one used for the Nakata index. Do not use it for these Z-scores.</p>
+    <p class="tl-src">Open circles mark levels that have normal values for only one type of scan.</p></div>
+  </div>
+  <div class="tl-three">
+   <figure><img src="assets/measure-plane.svg" width="525" height="380" loading="lazy" alt="A tilted vessel cut at a right angle gives a round 20 mm section. The same vessel cut by a straight axial slice gives an oval 23 mm section."><figcaption><b>Get the plane right first.</b> Line up two long views along the vessel, then measure on the slice that crosses both at a right angle (double oblique). A 20 mm vessel cut 30 degrees off reads 23 mm. In the ascending aorta of a 7-year-old, that adds almost 2 to the Z-score.</figcaption></figure>
+   <figure><img src="assets/measure-root.svg" width="400" height="372" loading="lazy" alt="Aortic root in cross-section with three sinus-to-commissure diameters and one longer sinus-to-sinus diameter."><figcaption><b>Root.</b> The CT normals used here average three sinus-to-commissure diameters. Sinus to sinus is longer, by about 2.5 mm in adults, so it scores too high against them.</figcaption></figure>
+   <figure><img src="assets/measure-oval.svg" width="400" height="372" loading="lazy" alt="Oval vessel with its longest diameter and the shortest diameter at a right angle to it, both from inner edge to inner edge."><figcaption><b>Everywhere else.</b> Measure two diameters through the center, at right angles. Stay inside the wall, inner edge to inner edge, and note systole or diastole.</figcaption></figure>
+  </div>
+  <h3>Longest or shortest diameter?</h3>
+  <p>First match the normal values. Then let the clinical question decide which diameter leads the report.</p>
+  <div class="tl-scroll"><table class="tl-key"><thead><tr><th>Normal values</th><th>Diameter they were built from</th></tr></thead><tbody>
+   <tr><td>CT, all levels except the root</td><td>Longest, shortest, mean and area were each published. This page compares the mean of your two diameters, or the area if you type one.</td></tr>
+   <tr><td>CT, root</td><td>Mean of three sinus-to-commissure diameters.</td></tr>
+   <tr><td>MRI, aorta</td><td>Shortest diameter through the center. This page uses the shorter of your two.</td></tr>
+   <tr><td>MRI, pulmonary arteries</td><td>Width across the vessel on an angiographic projection.</td></tr>
+   <tr><td>Echo</td><td>One diameter in the standard view, inner edge to inner edge, at its largest in systole.</td></tr>
+  </tbody></table></div>
+  <div class="tl-scroll"><table class="tl-key"><thead><tr><th>Question</th><th>Lead with</th><th>Add</th></tr></thead><tbody>
+   <tr><td><b>Is it dilated?</b> Aortopathy, bicuspid valve, dilated pulmonary artery</td><td>Longest diameter in mm</td><td>The diameter at a right angle to it, and the Z-score</td></tr>
+   <tr><td><b>Is it narrow?</b> Coarctation, small arch, branch pulmonary artery stenosis</td><td>Shortest diameter at the narrowest point</td><td>The area, the Z-score, and for coarctation the ratio to the aorta at the diaphragm</td></tr>
+   <tr><td><b>Is it clearly oval?</b></td><td>Area, or both diameters</td><td>The Z-score from the area or the mean</td></tr>
+   <tr><td><b>Has it changed?</b></td><td>The same diameter as last time</td><td>The same level, plane and phase</td></tr>
+  </tbody></table></div>
+  <p>Do not score a longest diameter against mean or shortest normals. If you type only the longest CT diameter here, even a normal vessel reads about 0.2 to 0.5 Z too high, most of all in the right pulmonary artery. Type both diameters.</p>
+  <p class="tl-src">Levels and diameters are from the studies listed below. The inner-edge rule and the longest diameter with its perpendicular are from the 2022 ACC/AHA aortic disease guideline, <a href="https://doi.org/10.1161/CIR.0000000000001106">doi.org/10.1161/CIR.0000000000001106</a>. That guideline records the root in mm as the largest sinus-to-sinus diameter. The adult sinus-to-sinus difference is from Burman ED, et al. Circ Cardiovasc Imaging 2008;1:104-113, <a href="https://doi.org/10.1161/CIRCIMAGING.108.768911">doi.org/10.1161/CIRCIMAGING.108.768911</a>.</p>
+ </section>
  <details class="tl-ref"><summary>Which normal values are used, and why</summary>
   <div class="tl-scroll"><table><thead><tr><th>Scan</th><th>Reference</th><th>Children</th><th>How it was measured</th></tr></thead><tbody id="zs-refs"></tbody></table></div>
   <p>Z = (measurement - mean for body size) / SD. The normal range is Z -2 to +2. Body surface area uses the formula each study used: Haycock for CT and echo, Mosteller for MR angiography.</p>

@@ -411,7 +411,7 @@ TOOLS_LIVE = False  # True once testing is done: lets search engines list the pa
 tl = head('CAD-RADS 2.0, Z-score and ECV calculators | Prashant Nagpal, MD', 'Paste coronary CT findings to get a CAD-RADS 2.0 score with plaque burden and modifiers, calculate aortic and pulmonary artery Z-scores in children, or calculate ECV with published normal values.', '/tools.html', CSP + ('' if TOOLS_LIVE else '\n<meta name="robots" content="noindex">') + '\n<link rel="stylesheet" href="assets/tools.css">') + header('tools') + '\n' + open(os.path.join(ROOT, 'scripts', 'tools_body.html'), encoding='utf-8').read() + footer() + '<script src="assets/site.js" defer></script><script src="assets/cadrads.js" defer></script><script src="assets/ecv.js" defer></script><script src="assets/zscore.js" defer></script><script src="assets/tools.js" defer></script><script src="assets/ztool.js" defer></script>\n</body></html>\n'
 # version tags, so a browser never mixes a new page with old code
 import hashlib
-tl = re.sub(r'(assets/(?:cadrads|ecv|zscore|ztool|tools)\.(?:js|css))"', lambda m: m.group(1) + '?v=' + hashlib.md5(open(os.path.join(ROOT, m.group(1)), 'rb').read()).hexdigest()[:8] + '"', tl)
+tl = re.sub(r'(assets/(?:(?:cadrads|ecv|zscore|ztool|tools)\.(?:js|css)|measure-\w+\.svg))"', lambda m: m.group(1) + '?v=' + hashlib.md5(open(os.path.join(ROOT, m.group(1)), 'rb').read()).hexdigest()[:8] + '"', tl)
 open(os.path.join(ROOT, 'tools.html'), 'w', encoding='utf-8').write(tl)
 # 404 page and sitemap
 nf = head('Page not found | Prashant Nagpal, MD', 'This page does not exist.', '/404.html', '<meta name="robots" content="noindex">') + header('') + '''
