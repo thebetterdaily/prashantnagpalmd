@@ -132,6 +132,7 @@
    ['Echo', 'phn', '3,566 enrolled, up to 18 years', 'Two-dimensional echo, indexed to the square root of BSA.']
   ].forEach(([a, k, n, h]) => { const tr = el('tr'); [a, Z.REFS[k].short, n, h].forEach(x => tr.append(el('td', '', x))); $('zs-refs').append(tr); });
   ['ctao', 'ctpa', 'kaiser', 'knobel', 'voges', 'phn'].forEach(k => { const a = el('a', '', 'doi.org/' + Z.REFS[k].doi); a.href = 'https://doi.org/' + Z.REFS[k].doi; $('zs-cites').append(Z.REFS[k].cite + '. ', a, el('br')); });
+  { const a = el('a', '', 'doi.org/10.1007/s00431-024-05454-1'); a.href = 'https://doi.org/10.1007/s00431-024-05454-1'; $('zs-cites').append('The 2024 correction to the CT pulmonary artery paper (183:1195-1197) replaced three figures. The tables used here did not change. ', a, el('br')); }
   $('zs-cites').append('MRI equations were checked against the tables reproduced in the SCMR reference values, 2025 update.');
   calc();
 })();
