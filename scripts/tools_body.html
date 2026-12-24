@@ -74,9 +74,11 @@
   <div class="tl-in">
    <label class="tl-lab" for="zs-text">Type or paste everything here, in any order</label>
    <textarea id="zs-text" rows="6" spellcheck="false" autocomplete="off" placeholder="7 y F, 120 cm, 22 kg, CT diastole&#10;root 24 x 22, STJ 19, AAo 20, isthmus 9&#10;MPA 22 x 20, RPA 11, LPA 12"></textarea>
-   <p class="tl-src">Sizes are read as mm unless you write cm. For two diameters write 24 x 22, and for an area write 350 mm2.</p>
+   <p class="tl-src">Sizes are in mm unless you write cm. For two diameters, write 24 x 22.</p>
    <div class="tl-warn" id="zs-phi" role="alert" hidden></div>
-   <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button><button type="button" class="tl-link" id="zs-how">Where to measure</button></div>
+   <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button></div>
+   <div class="tl-stat"><div class="tl-pick" id="zs-stat" role="group" aria-label="CT diameter to compare"><button type="button" data-s="mean" aria-pressed="true">Mean</button><button type="button" data-s="max" aria-pressed="false">Longest</button><button type="button" data-s="min" aria-pressed="false">Shortest</button></div>
+   <p class="tl-src" id="zs-stath"></p></div>
   </div>
   <div class="tl-out" aria-live="polite">
    <div class="tl-res">
@@ -93,8 +95,7 @@
    </div>
   </div>
   <div class="tl-check">
-   <h2>Patient and measurements</h2>
-   <p class="muted">Filled in from the box above. You can also type straight into these fields.</p>
+   <details class="tl-more"><summary>Check or type the numbers one by one</summary>
    <div class="tl-fields">
     <label>Age<span class="tl-pair"><input id="zs-age" type="number" min="0" step="any" inputmode="decimal"><select id="zs-ageu" aria-label="Age unit"><option value="1">years</option><option value="12">months</option><option value="365.25">days</option></select></span></label>
     <label>Sex<select id="zs-sex"><option value="">Not given</option><option value="f">Female</option><option value="m">Male</option></select></label>
@@ -109,11 +110,10 @@
     <label>Compare with<select id="zs-set"><option value="auto">Matched normals</option><option value="phn">PHN echo only</option></select></label>
    </div>
    <div id="zs-grid"></div>
+   </details>
   </div>
  </div>
- <section class="tl-how" id="how-to-measure" aria-labelledby="how-h">
-  <h2 id="how-h">Where and how to measure</h2>
-  <p class="muted">A Z-score is only as good as the measurement. Use the same level, plane and diameter that the normal values were built from.</p>
+ <details class="tl-ref tl-how" id="how-to-measure"><summary>Where and how to measure</summary>
   <div class="tl-fig">
    <figure><img src="assets/measure-aorta.svg" width="520" height="660" loading="lazy" alt="Drawing of the thoracic aorta from the left front with ten numbered measuring lines, each at a right angle to the vessel. The levels are listed in the table."></figure>
    <div><h3>Aorta</h3>
@@ -147,24 +147,15 @@
    <figure><img src="assets/measure-root.svg" width="400" height="372" loading="lazy" alt="Aortic root in cross-section with three sinus-to-commissure diameters and one longer sinus-to-sinus diameter."><figcaption><b>Root.</b> The CT normals used here average three sinus-to-commissure diameters. Sinus to sinus is longer, by about 2.5 mm in adults, so it scores too high against them.</figcaption></figure>
    <figure><img src="assets/measure-oval.svg" width="400" height="372" loading="lazy" alt="Oval vessel with its longest diameter and the shortest diameter at a right angle to it, both from inner edge to inner edge."><figcaption><b>Everywhere else.</b> Measure two diameters through the center, at right angles. Stay inside the wall, inner edge to inner edge, and note systole or diastole.</figcaption></figure>
   </div>
-  <h3>Longest or shortest diameter?</h3>
-  <p>First match the normal values. Then let the clinical question decide which diameter leads the report.</p>
-  <div class="tl-scroll"><table class="tl-key"><thead><tr><th>Normal values</th><th>Diameter they were built from</th></tr></thead><tbody>
-   <tr><td>CT, all levels except the root</td><td>Longest, shortest, mean and area were each published. This page compares the mean of your two diameters, or the area if you type one.</td></tr>
-   <tr><td>CT, root</td><td>Mean of three sinus-to-commissure diameters.</td></tr>
-   <tr><td>MRI, aorta</td><td>Shortest diameter through the center. This page uses the shorter of your two.</td></tr>
-   <tr><td>MRI, pulmonary arteries</td><td>Width across the vessel on an angiographic projection.</td></tr>
-   <tr><td>Echo</td><td>One diameter in the standard view, inner edge to inner edge, at its largest in systole.</td></tr>
-  </tbody></table></div>
-  <div class="tl-scroll"><table class="tl-key"><thead><tr><th>Question</th><th>Lead with</th><th>Add</th></tr></thead><tbody>
-   <tr><td><b>Is it dilated?</b> Aortopathy, bicuspid valve, dilated pulmonary artery</td><td>Longest diameter in mm</td><td>The diameter at a right angle to it, and the Z-score</td></tr>
-   <tr><td><b>Is it narrow?</b> Coarctation, small arch, branch pulmonary artery stenosis</td><td>Shortest diameter at the narrowest point</td><td>The area, the Z-score, and for coarctation the ratio to the aorta at the diaphragm</td></tr>
-   <tr><td><b>Is it clearly oval?</b></td><td>Area, or both diameters</td><td>The Z-score from the area or the mean</td></tr>
-   <tr><td><b>Has it changed?</b></td><td>The same diameter as last time</td><td>The same level, plane and phase</td></tr>
-  </tbody></table></div>
-  <p>Do not score a longest diameter against mean or shortest normals. If you type only the longest CT diameter here, even a normal vessel reads about 0.2 to 0.5 Z too high, most of all in the right pulmonary artery. Type both diameters.</p>
-  <p class="tl-src">Levels and diameters are from the studies listed below. The inner-edge rule and the longest diameter with its perpendicular are from the 2022 ACC/AHA aortic disease guideline, <a href="https://doi.org/10.1161/CIR.0000000000001106">doi.org/10.1161/CIR.0000000000001106</a>. That guideline records the root in mm as the largest sinus-to-sinus diameter. The adult sinus-to-sinus difference is from Burman ED, et al. Circ Cardiovasc Imaging 2008;1:104-113, <a href="https://doi.org/10.1161/CIRCIMAGING.108.768911">doi.org/10.1161/CIRCIMAGING.108.768911</a>.</p>
- </section>
+  <h3>Mean, longest or shortest?</h3>
+  <table class="tl-key tl-when"><tbody>
+   <tr><td><b>Mean</b></td><td>Most reads, and vessels that are a little oval.</td></tr>
+   <tr><td><b>Longest</b></td><td>A dilated vessel. Give the diameter at a right angle to it as well.</td></tr>
+   <tr><td><b>Shortest</b></td><td>A narrow vessel, such as coarctation, a small arch or branch pulmonary artery stenosis. Measure at the tightest point.</td></tr>
+  </tbody></table>
+  <p>For follow-up, repeat the diameter, level and phase used last time.</p>
+  <p class="tl-src">Inner edge to inner edge, and reporting the longest diameter with its perpendicular, are from the 2022 ACC/AHA aortic disease guideline, <a href="https://doi.org/10.1161/CIR.0000000000001106">doi.org/10.1161/CIR.0000000000001106</a>. It records the root in mm as the largest sinus-to-sinus diameter. The adult sinus-to-sinus difference is from Burman ED, et al. Circ Cardiovasc Imaging 2008;1:104-113, <a href="https://doi.org/10.1161/CIRCIMAGING.108.768911">doi.org/10.1161/CIRCIMAGING.108.768911</a>.</p>
+ </details>
  <details class="tl-ref"><summary>Which normal values are used, and why</summary>
   <div class="tl-scroll"><table><thead><tr><th>Scan</th><th>Reference</th><th>Children</th><th>How it was measured</th></tr></thead><tbody id="zs-refs"></tbody></table></div>
   <p>Z = (measurement - mean for body size) / SD. The normal range is Z -2 to +2. Body surface area uses the formula each study used: Haycock for CT and echo, Mosteller for MR angiography.</p>
