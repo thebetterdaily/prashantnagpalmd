@@ -67,7 +67,6 @@
     if (b && (b < 0.16 || b > 2.8) && done.length) todo.push('This body size is outside the range that was studied.');
     else if (done.some(q => (q.ref === 'kaiser' || q.ref === 'knobel') && (bm < Z.REFS[q.ref].bsaR[0] || bm > Z.REFS[q.ref].bsaR[1]))) todo.push('This body size is outside the range of the MR angiography studies.');
     const fb = done.filter(q => q.fallback); if (fb.length) todo.push('PHN echo values were used for ' + join(fb.map(nm)) + (o.mod === 'mri' && p.age !== null && p.age < 2 ? ', because the MRI studies start at 2 years.' : ', because there is no ' + MODN[o.mod] + ' reference here.'));
-    const sub = done.filter(q => q.borrowed); if (sub.length) todo.push('The gated CT table for the pulmonary arteries is not loaded yet. MR angiography values were used for ' + join(sub.map(nm)) + '.');
     done.filter(q => Math.abs(q.z) > 6).forEach(q => todo.push('Z ' + zt(q.z) + ' for the ' + nm(q) + ' is extreme. Check the number and its unit.'));
     notes.forEach(n => todo.push(n)); if (unread.length) todo.push('Numbers without a vessel name were ignored: ' + unread.join(', ') + '.');
     $('zs-todo').replaceChildren(...todo.map(t => el('li', '', t)));
@@ -125,14 +124,14 @@
   $('zs-copyi').addEventListener('click', e => copy(e.target, impression(last)));
 
   // reference table
-  [['CT', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. A single size or the mean of two is compared with the mean-diameter values. The root is cusp to commissure.'],
-   ['CT, pulmonary arteries', 'knobel', '69, 2 to 20 years', 'MR angiography values for now. The gated CT values (Donthula, Eur J Pediatr 2024;183:1183-1193) will replace them.'],
+  [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. A single size or the mean of two is compared with the mean-diameter values. The root is cusp to commissure.'],
+   ['CT, pulmonary arteries', 'ctpa', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Main PA midway between the valve and the bifurcation, branches just past the bifurcation.'],
    ['MRI, aorta', 'kaiser', '53, 2 to 20 years', 'Contrast MR angiography, shortest diameter. With two diameters, the shorter one is used.'],
    ['MRI, pulmonary arteries', 'knobel', '69, 2 to 20 years', 'Contrast MR angiography, proximal branches, axial or oblique plane.'],
    ['MRI, aortic area', 'voges', '71, 2 to 28 years', 'Cine MRI at maximum distension, by age and sex.'],
    ['Echo', 'phn', '3,566 enrolled, up to 18 years', 'Two-dimensional echo, indexed to the square root of BSA.']
   ].forEach(([a, k, n, h]) => { const tr = el('tr'); [a, Z.REFS[k].short, n, h].forEach(x => tr.append(el('td', '', x))); $('zs-refs').append(tr); });
-  ['ctao', 'kaiser', 'knobel', 'voges', 'phn'].forEach(k => { const a = el('a', '', 'doi.org/' + Z.REFS[k].doi); a.href = 'https://doi.org/' + Z.REFS[k].doi; $('zs-cites').append(Z.REFS[k].cite + '. ', a, el('br')); });
+  ['ctao', 'ctpa', 'kaiser', 'knobel', 'voges', 'phn'].forEach(k => { const a = el('a', '', 'doi.org/' + Z.REFS[k].doi); a.href = 'https://doi.org/' + Z.REFS[k].doi; $('zs-cites').append(Z.REFS[k].cite + '. ', a, el('br')); });
   $('zs-cites').append('MRI equations were checked against the tables reproduced in the SCMR reference values, 2025 update.');
   calc();
 })();

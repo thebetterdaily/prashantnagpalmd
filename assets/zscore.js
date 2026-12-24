@@ -30,7 +30,12 @@
     parch: { s: { max: [.47, 17.233, 2.348], min: [.49, 15.625, 1.898], mean: [.48, 16.43, 1.977], area: [.95, 213.975, 50.953] }, d: { max: [.44, 15.624, 1.967], min: [.48, 14.14, 2.105], mean: [.45, 14.885, 1.982], area: [.91, 176.293, 47.642] } },
     darch: { s: { max: [.54, 15.891, 1.874], min: [.53, 14.777, 1.716], mean: [.53, 15.334, 1.725], area: [1.07, 186.513, 41.694] }, d: { max: [.52, 14.687, 1.871], min: [.52, 13.744, 1.761], mean: [.52, 14.216, 1.775], area: [1.04, 160.828, 40.149] } }
   };
-  const CTPA = null; // filled from the published table
+  // Donthula pulmonary arteries, Tables 4 (systole) and 5 (diastole)
+  const CTPA = {
+    mpa: { s: { max: [.49, 20.282, 2.604], min: [.49, 18.511, 2.5], mean: [.49, 19.397, 2.444], area: [.98, 299.07, 74.127] }, d: { max: [.52, 18.137, 2.433], min: [.51, 16.188, 2.164], mean: [.52, 17.163, 2.208], area: [1.03, 234, 60.72] } },
+    rpa: { s: { max: [.62, 14.667, 2.556], min: [.62, 12.283, 2.617], mean: [.62, 13.451, 2.428], area: [1.25, 145.52, 52.008] }, d: { max: [.55, 13.323, 2.304], min: [.55, 11.101, 2.065], mean: [.55, 12.21, 2.089], area: [1.1, 119.187, 41.223] } },
+    lpa: { s: { max: [.65, 14.352, 2.454], min: [.66, 12.791, 2.288], mean: [.66, 13.571, 2.308], area: [1.32, 148.084, 47.974] }, d: { max: [.57, 13.125, 2.312], min: [.6, 11.302, 2.205], mean: [.58, 12.212, 2.132], area: [1.17, 119.574, 41.938] } }
+  };
   // PHN: [mean, SD] in cm of value / BSA^0.5
   const PHN = { ann: [1.48, .14], root: [2.06, .18], stj: [1.69, .16], aao: [1.79, .18], parch: [1.53, .23], darch: [1.36, .19], isth: [1.25, .18], pva: [1.91, .24], mpa: [1.82, .24], rpa: [1.07, .18], lpa: [1.10, .18] };
   // MR angiography: a + b * BSA^0.5, SD of residuals, mm
@@ -50,11 +55,9 @@
   function diameter(k, p, o, m) {
     const a = m.d1, b = m.d2, mean = b ? (a + b) / 2 : a, min = b ? Math.min(a, b) : a, out = { k };
     if (o.set !== 'phn' && o.mod === 'ct') {
-      const t = CT[k] || CTPA && CTPA[k], id = CT[k] ? 'ctao' : 'ctpa';
+      const t = CT[k] || CTPA[k], id = CT[k] ? 'ctao' : 'ctpa';
       if (t && bsaFor(p) && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(t[o.phase || 's'].mean, mean, bsaFor(p)), { ref: id, stat: b ? 'mean of 2' : 'mean', x: mean });
     }
-    // the gated CT pulmonary table is not loaded, so MR angiography stands in from 2 years of age
-    if (o.set !== 'phn' && o.mod === 'ct' && !CTPA && KNOBEL[k] && bsaFor(p, 'mosteller') && ageOK(p, REFS.knobel)) return Object.assign(out, fromLine(KNOBEL[k][o.view || 'axial'], mean, bsaFor(p, 'mosteller')), { ref: 'knobel', stat: 'axial', x: mean, borrowed: true });
     if (o.set !== 'phn' && o.mod === 'mri') {
       const bm = bsaFor(p, 'mosteller');
       if (KAISER[k] && bm && ageOK(p, REFS.kaiser)) return Object.assign(out, fromLine(KAISER[k], min, bm), { ref: 'kaiser', stat: b ? 'shorter of 2' : 'shortest', x: min });
@@ -65,7 +68,7 @@
   }
   function area(k, p, o, m) {
     if (!m.area) return null; const out = { k, area: true, x: m.area };
-    if (o.mod === 'ct') { const t = CT[k] || CTPA && CTPA[k], r = t && t[o.phase || 's'].area, id = CT[k] ? 'ctao' : 'ctpa', b = bsaFor(p); if (r && b && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(r, m.area, b), { ref: id, stat: 'area' }); }
+    if (o.mod === 'ct') { const t = CT[k] || CTPA[k], r = t && t[o.phase || 's'].area, id = CT[k] ? 'ctao' : 'ctpa', b = bsaFor(p); if (r && b && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(r, m.area, b), { ref: id, stat: 'area' }); }
     if (o.mod === 'mri' && VOGES && p.sex && p.age !== null && ageOK(p, REFS.voges)) { const v = VOGES[p.sex][{ aao: 0, parch: 1, isth: 2, dia: 3 }[k]]; if (v) { const a = Math.min(p.age, 29.999), i = Math.floor(a), f = a - i, at = q => q[i] + f * ((q[i + 1] ?? q[i]) - q[i]); return Object.assign(out, fromLMS(v.L, at(v.M), at(v.S), m.area), { ref: 'voges', stat: 'area, for age' }); } }
     return Object.assign(out, { z: null });
   }
@@ -168,6 +171,6 @@
     return r;
   }
 
-  const api = { SITES, REFS, CT, KAISER, KNOBEL, PHN, BSA, bsaFor, diameter, area, phnZ, read, ageOK };
+  const api = { SITES, REFS, CT, CTPA, KAISER, KNOBEL, PHN, BSA, bsaFor, diameter, area, phnZ, read, ageOK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ZSCORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
