@@ -135,7 +135,7 @@ def root():
     for a in lob.values():
         p, q = P(a, R), P(a + 180, comm); t = math.radians(a + 90); tk = lambda m: f'M{m[0] + 7 * math.cos(t):.1f},{m[1] + 7 * math.sin(t):.1f}L{m[0] - 7 * math.cos(t):.1f},{m[1] - 7 * math.sin(t):.1f}'
         s = f'M{p[0]:.1f},{p[1]:.1f}L{q[0]:.1f},{q[1]:.1f}{tk(p)}{tk(q)}'; o += f'<path d="{s}" stroke="#fff" stroke-width="6.5" opacity=".9"/><path d="{s}" stroke="{INK}" stroke-width="3"/>'
-    o += f'<path d="M28,322h40" stroke="{INK}" stroke-width="3"/>' + label(78, 328, 'Sinus to commissure, average of 3', 15.5) + f'<path d="M28,350h40" stroke="#8A5F0C" stroke-width="2.8" stroke-dasharray="8 5"/>' + label(78, 356, 'Sinus to sinus', 15.5)
+    o += f'<path d="M28,322h40" stroke="{INK}" stroke-width="3"/>' + label(78, 328, 'Cusp to commissure, one per sinus', 15.5) + f'<path d="M28,350h40" stroke="#8A5F0C" stroke-width="2.8" stroke-dasharray="8 5"/>' + label(78, 356, 'Sinus to sinus', 15.5)
     save('measure-root.svg', 400, 372, 'Aortic root in cross-section with three sinus-to-commissure diameters and one sinus-to-sinus diameter', o)
 
 # ---------- 5. oval vessel ----------
