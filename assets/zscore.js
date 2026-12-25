@@ -6,7 +6,7 @@
 
   // sites in anatomical order
   const SITES = [
-    ['ann', 'Aortic annulus', 'a'], ['root', 'Aortic root', 'a'], ['stj', 'Sinotubular junction', 'a'], ['aao', 'Ascending aorta', 'a'], ['bca', 'Distal ascending aorta', 'a'],
+    ['ann', 'Aortic annulus', 'a'], ['rs', 'Right sinus of Valsalva', 'a'], ['ls', 'Left sinus of Valsalva', 'a'], ['ns', 'Non-coronary sinus of Valsalva', 'a'], ['root', 'Aortic root', 'a'], ['stj', 'Sinotubular junction', 'a'], ['aao', 'Ascending aorta', 'a'], ['bca', 'Distal ascending aorta', 'a'],
     ['parch', 'Proximal transverse arch', 'a'], ['darch', 'Distal transverse arch', 'a'], ['isth', 'Aortic isthmus', 'a'], ['dao', 'Descending thoracic aorta', 'a'], ['dia', 'Aorta at the diaphragm', 'a'],
     ['pva', 'Pulmonary annulus', 'p'], ['mpa', 'Main pulmonary artery', 'p'], ['rpa', 'Right pulmonary artery', 'p'], ['lpa', 'Left pulmonary artery', 'p']
   ].map(([k, name, g]) => ({ k, name, g }));
@@ -24,6 +24,10 @@
   const CT = {
     aao: { s: { max: [.49, 18.236, 2.079], min: [.51, 17.398, 2.118], mean: [.5, 17.817, 2.069], area: [1, 252.409, 59.336] }, d: { max: [.51, 16.646, 1.945], min: [.51, 15.82, 1.747], mean: [.51, 16.233, 1.816], area: [1.02, 209.257, 48.028] } },
     stj: { s: { max: [.5, 17.842, 1.649], min: [.49, 16.952, 1.674], mean: [.5, 17.398, 1.625], area: [.99, 239.495, 45.584] }, d: { max: [.51, 16.773, 1.79], min: [.51, 15.979, 1.696], mean: [.51, 16.376, 1.715], area: [1.01, 212.678, 45.333] } },
+    // sinuses of Valsalva: each cusp to the opposite commissure (A right, B left, C non-coronary in the paper), and the mean of the three
+    rs: { s: { cusp: [.49, 19.021, 1.929] }, d: { cusp: [.51, 17.759, 1.746] } },
+    ls: { s: { cusp: [.47, 20.029, 1.85] }, d: { cusp: [.5, 19.323, 1.857] } },
+    ns: { s: { cusp: [.47, 20.221, 2.151] }, d: { cusp: [.51, 19.416, 1.785] } },
     root: { s: { mean: [.48, 19.757, 1.847] }, d: { mean: [.5, 18.833, 1.673] } },
     dia: { s: { max: [.42, 12.704, 1.501], min: [.43, 12.234, 1.497], mean: [.43, 12.469, 1.48], area: [.85, 123.719, 29.275] }, d: { max: [.42, 11.902, 1.358], min: [.42, 11.463, 1.229], mean: [.42, 11.682, 1.271], area: [.84, 108.346, 23.556] } },
     isth: { s: { max: [.56, 14.706, 1.777], min: [.56, 13.795, 1.637], mean: [.56, 14.251, 1.688], area: [1.11, 161.471, 38.26] }, d: { max: [.55, 13.71, 1.595], min: [.57, 12.809, 1.636], mean: [.56, 13.26, 1.576], area: [1.13, 139.727, 32.264] } },
@@ -48,36 +52,68 @@
   function fromLine([a, b, sd], x, bsa) { const m = a + b * Math.sqrt(bsa); return { z: (x - m) / sd, lo: m - 2 * sd, hi: m + 2 * sd, mid: m }; }
   function fromLMS(L, M, S, x) { const at = z => M * Math.pow(1 + L * S * z, 1 / L); return { z: (Math.pow(x / M, L) - 1) / (L * S), lo: at(-2), hi: at(2), mid: M }; }
 
-  /* p: {age, sex, h, w, bsa}; o: {mod:'ct'|'mri'|'echo', phase:'s'|'d', stat:'mean'|'max'|'min' (CT only), view:'axial'|'oblique', set:'auto'|'phn'}; m: {d1, d2, area} */
+  /* p: {age, sex, h, w, bsa}; o: {mod:'ct'|'mri'|'echo', phase:'s'|'d', stat:'mean'|'max'|'min' (CT normals only), view:'axial'|'oblique', set:'auto'|'ct'|'mri'|'phn'}; m: {d1, d2, area} */
+  // the set of normals in use: matched to the scan unless the reader picks another
+  const normals = o => !o.set || o.set === 'auto' ? o.mod : o.set === 'phn' ? 'echo' : o.set;
   function bsaFor(p, f) { return p.bsa || (p.h && p.w ? BSA[f || 'haycock'](p.w, p.h) : null); }
   function ageOK(p, r) { return p.age === null || p.age === undefined || p.age < r.age[1] + 1 && p.age >= r.age[0]; }
   function phnZ(k, p, x) { const b = bsaFor(p), r = PHN[k]; if (!r || !b || !ageOK(p, REFS.phn)) return null; return Object.assign(fromIndexed([.5, r[0] * 10, r[1] * 10], x, b), { ref: 'phn', stat: 'diameter', x }); }
   function diameter(k, p, o, m) {
     const a = m.d1, b = m.d2, mean = b ? (a + b) / 2 : a, min = b ? Math.min(a, b) : a, out = { k };
-    if (o.set !== 'phn' && o.mod === 'ct') {
+    if (normals(o) === 'ct') {
       const t = CT[k] || CTPA[k], id = CT[k] ? 'ctao' : 'ctpa';
-      if (t && bsaFor(p) && ageOK(p, REFS[id])) { // like is compared with like. The root has mean normals only.
-        const tab = t[o.phase || 's'], want = tab[o.stat] ? o.stat : 'mean', x = want === 'max' ? Math.max(a, b || 0) : want === 'min' ? min : mean;
-        return Object.assign(out, fromIndexed(tab[want], x, bsaFor(p)), { ref: id, stat: want, dia: { mean: 'mean', max: 'longest', min: 'shortest' }[want], x });
+      if (t && bsaFor(p) && ageOK(p, REFS[id])) { // like is compared with like. The root has the mean only, each sinus its own diameter.
+        const tab = t[o.phase || 's'], want = tab[o.stat] ? o.stat : tab.cusp ? 'cusp' : 'mean', x = want === 'max' ? Math.max(a, b || 0) : want === 'min' ? min : mean;
+        return Object.assign(out, fromIndexed(tab[want], x, bsaFor(p)), { ref: id, stat: want, x });
       }
     }
-    if (o.set !== 'phn' && o.mod === 'mri') {
+    if (normals(o) === 'mri') {
       const bm = bsaFor(p, 'mosteller');
       if (KAISER[k] && bm && ageOK(p, REFS.kaiser)) return Object.assign(out, fromLine(KAISER[k], min, bm), { ref: 'kaiser', stat: b ? 'shorter of 2' : 'shortest', x: min });
       if (KNOBEL[k] && bm && ageOK(p, REFS.knobel)) return Object.assign(out, fromLine(KNOBEL[k][o.view || 'axial'], mean, bm), { ref: 'knobel', stat: (o.view === 'oblique' ? 'oblique' : 'axial') + (b ? ', mean of 2' : ''), x: mean });
     }
     const e = phnZ(k, p, mean);
-    return e ? Object.assign(out, e, { stat: b ? 'mean of 2' : 'diameter', fallback: o.mod !== 'echo' && o.set !== 'phn' }) : Object.assign(out, { x: mean, z: null });
+    return e ? Object.assign(out, e, { stat: b ? 'mean of 2' : 'diameter', fallback: normals(o) !== 'echo' }) : Object.assign(out, { x: mean, z: null });
   }
   function area(k, p, o, m) {
     if (!m.area) return null; const out = { k, area: true, x: m.area };
-    if (o.mod === 'ct') { const t = CT[k] || CTPA[k], r = t && t[o.phase || 's'].area, id = CT[k] ? 'ctao' : 'ctpa', b = bsaFor(p); if (r && b && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(r, m.area, b), { ref: id, stat: 'area' }); }
-    if (o.mod === 'mri' && VOGES && p.sex && p.age !== null && ageOK(p, REFS.voges)) { const v = VOGES[p.sex][{ aao: 0, parch: 1, isth: 2, dia: 3 }[k]]; if (v) { const a = Math.min(p.age, 29.999), i = Math.floor(a), f = a - i, at = q => q[i] + f * ((q[i + 1] ?? q[i]) - q[i]); return Object.assign(out, fromLMS(v.L, at(v.M), at(v.S), m.area), { ref: 'voges', stat: 'area, for age' }); } }
+    if (normals(o) === 'ct') { const t = CT[k] || CTPA[k], r = t && t[o.phase || 's'].area, id = CT[k] ? 'ctao' : 'ctpa', b = bsaFor(p); if (r && b && ageOK(p, REFS[id])) return Object.assign(out, fromIndexed(r, m.area, b), { ref: id, stat: 'area' }); }
+    if (normals(o) === 'mri' && VOGES && p.sex && p.age !== null && ageOK(p, REFS.voges)) { const v = VOGES[p.sex][{ aao: 0, parch: 1, isth: 2, dia: 3 }[k]]; if (v) { const a = Math.min(p.age, 29.999), i = Math.floor(a), f = a - i, at = q => q[i] + f * ((q[i + 1] ?? q[i]) - q[i]); return Object.assign(out, fromLMS(v.L, at(v.M), at(v.S), m.area), { ref: 'voges', stat: 'area, for age' }); } }
     return Object.assign(out, { z: null });
   }
 
+  /* Every Z-score for one patient. sel: {max, min, mean} says which CT diameters to score.
+     M[site]: {d1 longest or only diameter, d2 perpendicular, avg typed mean, area}. Returns one row per site with its parts. */
+  const SINUS = ['rs', 'ls', 'ns'];
+  function scores(p, o, sel, M) {
+    const ct = normals(o) === 'ct', rows = [];
+    SITES.forEach(s => {
+      const k = s.k, m0 = M[k] || {}; let m = m0, derived = false;
+      if (k === 'root' && ct && !m.d1 && !m.d2 && !m.avg && SINUS.every(q => M[q] && M[q].d1)) { derived = true; m = Object.assign({}, m0, { avg: SINUS.reduce((a, q) => a + M[q].d1, 0) / 3 }); }
+      const two = m.d1 && m.d2, L = two ? Math.max(m.d1, m.d2) : m.d1 || null, S = two ? Math.min(m.d1, m.d2) : m.d2 || null, avg = m.avg || (two ? (L + S) / 2 : null);
+      if (!L && !S && !avg && !m.area) return;
+      const parts = [], add = (w, x, stat, dd) => parts.push(Object.assign({ w }, diameter(k, p, Object.assign({}, o, { stat }), dd || { d1: x })));
+      if (L || S || avg) {
+        if (SINUS.includes(k)) add('one', L || S || avg);
+        else if (ct && CT[k] && k === 'root') add(two || m.avg ? 'mean' : 'one', avg || L || S, 'mean');
+        else if (ct && (CT[k] || CTPA[k])) {
+          if (L && sel.max) add('max', L, 'max');
+          if (S && sel.min) add('min', S, 'min');
+          if (avg && (sel.mean || m.avg)) add('mean', avg, 'mean');
+          if (!parts.length) L ? add('max', L, 'max') : S ? add('min', S, 'min') : add('mean', avg, 'mean');
+        } else add('one', null, null, L || S ? { d1: L || S, d2: L && S ? S : null } : { d1: avg });
+      }
+      if (m.area) parts.push(Object.assign({ w: 'area' }, area(k, p, o, m)));
+      const x = avg || L || S;
+      rows.push({ k, site: s, L, S, avg, derived, typedMean: !!m0.avg, parts, phn: x && normals(o) !== 'echo' ? phnZ(k, p, x) : null });
+    });
+    return rows;
+  }
+
   // ---------- reader ----------
+  const cusp = (full, ab) => new RegExp('(?:' + full + ')[- ](?:coronary[- ])?(?:cusp|sinus)(?: of valsalva)?|\\b' + ab + '\\b');
   const NAMES = [
+    ['ns', new RegExp(cusp('non[- ]?coronary|\\bnon|\\bnc|\\bn', 'ncc').source + '|\\bnon[- ]?coronary')], ['rs', cusp('right|\\brt|\\br', 'rcc')], ['ls', cusp('left|\\blt|\\bl', 'lcc')],
     ['bca', /(?:distal|high|upper) asc(?:ending)?(?: ao(?:rta)?)?|proximal to (?:the )?(?:innominate|brachiocephalic)(?: artery)?|asc(?:ending)? ao(?:rta)? at (?:the )?(?:innominate|brachiocephalic)/],
     ['ann', /(?:aortic (?:valve )?|av |ao )?annulus|aortic valve annulus/],
     ['stj', /sino-?\s?tubular(?: junction| ridge)?|\bst ?j\b|st junction/],
@@ -95,12 +131,10 @@
     ['mpa', /(?:main )?(?:pulmonary (?:artery|trunk)|pulm(?:onary)? (?:art(?:ery)?|trunk))|\bmain pa\b|\bmpa\b|\bpa\b/]
   ];
   function read(text) {
-    const r = { age: null, sex: null, h: null, w: null, bsa: null, mod: null, phase: null, stat: null, view: null, m: {}, notes: [], unread: [] };
+    const r = { age: null, sex: null, h: null, w: null, bsa: null, mod: null, phase: null, view: null, m: {}, notes: [], unread: [] };
     let t = ' ' + String(text).replace(/\r/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u00d7/g, 'x').replace(/mm\u00b2/g, 'mm2').replace(/cm\u00b2/g, 'cm2').replace(/m\u00b2/g, 'm2').replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d\u2033]/g, '"').toLowerCase() + ' ';
     const take = (re, f) => { const m = t.match(re); if (!m) return false; f(m); t = t.slice(0, m.index) + ' ; ' + t.slice(m.index + m[0].length); return true; };
     const N = '(\\d+(?:\\.\\d+)?)';
-    // which diameter, when the text names only one kind
-    { const lo = /\b(?:longest|max(?:imum|imal)?)\b/.test(t), sh = /\b(?:shortest|min(?:imum|imal)?)\b/.test(t); r.stat = lo === sh ? null : lo ? 'max' : 'min'; }
     // modality and phase
     if (/\bcta?\b|computed tomog/.test(t)) r.mod = 'ct'; else if (/\bc?mr[iae]?\b|\bcmr\b|magnetic/.test(t)) r.mod = 'mri'; else if (/\becho|\btte\b|\bphn\b/.test(t)) r.mod = 'echo';
     const sy = /\bsys(?:t(?:ole|olic))?\b/.test(t), di = /\bdias?(?:t(?:ole|olic))?\b/.test(t);
@@ -126,6 +160,14 @@
     // "ascending aorta at the level of the RPA 20 mm" is an aortic size, and a ratio is not a size
     t = t.replace(/(?:\(\s*)?(?:\bat|@)\s*(?:the\s+)?(?:level of\s+)?(?:the\s+)?(?:right|left|main)?\s*(?:branch\s+)?(?:pulmonary arter(?:y|ies)|pulmonary bifurcation|pa bifurcation|r?l?m?pa)\b(?:\s*level)?\s*\)?/g, ' ');
     t = t.replace(/\b[\w ]{2,24}?(?:\s*[:\/-]\s*|\s+to\s+)[\w ]{2,24}?\s*ratio[^\d\n]{0,10}\d+(?:\.\d+)?/g, ' ').replace(/\bratio[^\d\n]{0,10}\d+(?:\.\d+)?/g, ' ');
+    // "right cusp to left/non-coronary commissure" is the right sinus
+    t = t.replace(/\b(cusp|sinus(?: of valsalva)?|[rln]cc)[- ]to[- ](?:the )?[a-z\/ -]{0,40}?commissure/g, '$1');
+    // "sinuses of Valsalva: right 24, left 23, non-coronary 22"
+    t = t.replace(/(?:\b(?:aortic|ao) )?(?:\broot\b|\bsinus(?:es)?\b(?: of valsalva)?|\bsov\b)(?=[^\d]{0,24}?\b(?:right|rt?|left|lt?|non[- ]?coronary|non|nc?)\b\s*[:=]?\s*\d)([\s\S]{0,90})/, (all, tail) => {
+      let hit = 0; const sw = (re, name) => { tail = tail.replace(re, (q, d) => { hit++; return ' ' + name + ' sinus ' + d; }); };
+      sw(/\b(?:non[- ]?coronary|non|nc?)\b\s*[:=]?\s*(\d)/, 'non-coronary'); sw(/\b(?:right|rt?)\b\s*[:=]?\s*(\d)/, 'right'); sw(/\b(?:left|lt?)\b\s*[:=]?\s*(\d)/, 'left');
+      return hit > 1 ? ' ; ' + tail : all;
+    });
     // measurements: find each site name, then the number that goes with it
     const hits = []; let mask = t;
     NAMES.forEach(([k, re]) => { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(mask))) { if (!m[0].trim()) { g.lastIndex++; continue; } hits.push({ k, i: m.index, e: m.index + m[0].length }); mask = mask.slice(0, m.index) + '\u0001'.repeat(m[0].length) + mask.slice(m.index + m[0].length); } });
@@ -134,7 +176,7 @@
     const V = '(\\d+(?:\\.\\d+)?)';
     hits.forEach((h, j) => {
       let seg = t.slice(h.e, j + 1 < hits.length ? hits[j + 1].i : t.length);
-      const cut = seg.search(/[,;\n](?!\s*(?:and\s+)?(?:min|shortest))/), own = cut >= 0 ? seg.slice(0, cut) : seg;
+      const cut = seg.search(/[,;\n](?!\s*(?:and\s+)?(?:\d+(?:\.\d+)?\s*(?:mm|cm)?\s*)?(?:min|shortest|perp|orthog|mean|av(?:g|erage)))/), own = cut >= 0 ? seg.slice(0, cut) : seg;
       if (/\d/.test(own)) seg = own;
       else { // "20 mm MPA, 11 mm RPA"
         const from = Math.max(j ? hits[j - 1].e : 0, ...[',', ';', '\n'].map(c => t.lastIndexOf(c, h.i - 1) + 1)), pre = t.slice(from, h.i);
@@ -144,9 +186,16 @@
       const o = { k: h.k, unit: null, dec: false };
       const ar = seg.match(new RegExp('(?:area\\s*(?:of|is|=|:)?\\s*)?' + V + '\\s*(mm2|mm\\^2|sq ?mm|cm2|cm\\^2|sq ?cm)')) || seg.match(new RegExp('area\\s*(?:of|is|=|:)?\\s*' + V));
       if (ar) { o.area = +ar[1] * (/cm/.test(ar[2] || '') ? 100 : 1); seg = seg.replace(ar[0], ' '); }
-      const mx = seg.match(new RegExp('(?:longest|max(?:imum|imal)?)\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V)), mn = seg.match(new RegExp('(?:shortest|min(?:imum|imal)?)\\.?\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V));
+      // named diameters: "longest 20, shortest 18", "20 longest, 18 perpendicular", "mean 19"
+      const W = { hi: '(?:longest|max(?:imum|imal)?\\b\\.?)', lo: '(?:shortest|min(?:imum|imal)?\\b\\.?|perp(?:endicular)?\\b\\.?|orthogonal)', av: '(?:mean|average|avg\\.?)' }, any = '(?:' + W.hi + '|' + W.lo + '|' + W.av + ')';
+      const after = !new RegExp('^[^\\d]*?' + any).test(seg) && new RegExp('^[^\\d]*' + V + '\\s*(?:mm|cm)?\\s*' + any).test(seg);
+      const lead = t.slice(Math.max(j ? hits[j - 1].e : 0, h.i - 24), h.i).match(new RegExp('(' + any + ')(?:\\s+diameter)?(?:\\s+of)?(?:\\s+the)?\\s*$'));
+      const named = w => { const m = after && seg.match(new RegExp(V + '\\s*(?:mm|cm)?\\s*' + w)) || seg.match(new RegExp(w + '\\s*(?:diameter)?\\s*(?:of|is|=|:)?\\s*' + V)); return m ? m[1] : null; };
+      const mx = named(W.hi), mn = named(W.lo), av = named(W.av), is = w => lead && new RegExp('^' + w).test(lead[1]);
       const tri = seg.match(new RegExp(V + '\\s*(mm|cm)?\\s*(?:x|\\*|by|\\/)\\s*' + V + '\\s*(mm|cm)?(?:\\s*(?:x|\\*|by|\\/)\\s*' + V + '\\s*(mm|cm)?)?')), one = seg.match(new RegExp(V + '\\s*(mm|cm)?'));
-      if (mx && mn) { o.v = [+mx[1], +mn[1]]; const q = seg.match(/\b(mm|cm)\b/); o.unit = q ? q[1] : null; o.txt = mx[1] + mn[1]; }
+      if (av && tri && !mx && !mn) { const q = [+tri[1], +tri[3]]; o.v = [Math.max(...q), Math.min(...q), +av]; o.named = true; o.unit = tri[4] || tri[2] || null; o.txt = tri[0]; }
+      else if (mx || mn || av) { o.v = [mx, mn, av].map(q => q === null ? null : +q); o.named = true; const q = seg.match(/\b(mm|cm)\b/) || seg.match(/\d(mm|cm)\b/); o.unit = q ? q[1] : null; o.txt = [mx, mn, av].join(' '); }
+      else if (one && !tri && lead && (is(W.lo) || is(W.av))) { o.v = is(W.lo) ? [null, +one[1], null] : [null, null, +one[1]]; o.named = true; o.unit = one[2] || null; o.txt = one[0]; }
       else if (tri) { o.v = [+tri[1], +tri[3]].concat(tri[5] ? [+tri[5]] : []); o.unit = tri[6] || tri[4] || tri[2] || null; o.txt = tri[0]; }
       else if (one) { o.v = [+one[1]]; o.unit = one[2] || null; o.txt = one[0]; }
       if (o.v || o.area) raw.push(o);
@@ -162,12 +211,14 @@
       if (k === 'dao' && (r.mod === 'ct')) { k = 'dia'; r.notes.push('The CT reference measured the descending aorta at the diaphragm, so your value is compared with that level.'); }
       const f = (o.unit || r.unitGuess) === 'cm' ? 10 : 1, c = r.m[k] || (r.m[k] = {});
       if (o.v) {
-        if (c.d1) { r.notes.push(SITES.find(s => s.k === k).name + ' was given more than once. The first value was kept.'); return; }
-        const v = o.v.map(x => Math.round(x * f * 100) / 100);
-        if (v.length === 3) { c.d1 = Math.round((v[0] + v[1] + v[2]) / 3 * 100) / 100; r.notes.push(SITES.find(s => s.k === k).name + ': the mean of three diameters was used.'); }
-        else { c.d1 = v[0]; if (v[1]) c.d2 = v[1]; }
+        if (c.d1 || c.d2 || c.avg) { r.notes.push(SITES.find(s => s.k === k).name + ' was given more than once. The first value was kept.'); return; }
+        const v = o.v.map(x => x === null ? null : Math.round(x * f * 100) / 100);
+        if (o.named) { if (v[0]) c.d1 = v[0]; if (v[1]) c.d2 = v[1]; if (v[2]) c.avg = v[2]; }
+        else if (v.length === 3 && k === 'root' && (r.mod || 'ct') === 'ct' && !raw.some(q => SINUS.includes(q.k))) { SINUS.forEach((q, i) => { r.m[q] = { d1: [v[0], v[1], v[2]][i] }; }); if (!o.area) delete r.m.root; r.notes.push('Three root numbers were read as the right, left and non-coronary sinus, in that order.'); }
+        else if (v.length === 3) { c.avg = Math.round((v[0] + v[1] + v[2]) / 3 * 100) / 100; r.notes.push(SITES.find(s => s.k === k).name + ': the mean of three diameters was used.'); }
+        else { c.d1 = v[1] ? Math.max(v[0], v[1]) : v[0]; if (v[1]) c.d2 = Math.min(v[0], v[1]); }
       }
-      if (o.area) c.area = o.area;
+      if (o.area) (r.m[k] || (r.m[k] = {})).area = o.area;
     });
     // numbers that could not be placed
     let left = mask; raw.forEach(() => {}); hits.forEach(() => {});
@@ -176,6 +227,6 @@
     return r;
   }
 
-  const api = { SITES, REFS, CT, CTPA, KAISER, KNOBEL, PHN, BSA, bsaFor, diameter, area, phnZ, read, ageOK };
+  const api = { SITES, REFS, CT, CTPA, KAISER, KNOBEL, PHN, BSA, SINUS, normals, bsaFor, diameter, area, scores, phnZ, read, ageOK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ZSCORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

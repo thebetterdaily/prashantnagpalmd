@@ -1,117 +1,167 @@
-/* Z-score tab. No network calls, nothing typed is stored. */
+/* Z-score tab. No network calls. Measurements are never stored, only the report choices are remembered in this browser. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), Z = window.ZSCORE, C = window.CADRADS;
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
-  const num = v => v === '' || isNaN(+v) || +v <= 0 ? null : +v, f1 = x => x.toFixed(1), zt = z => { const a = Math.abs(z).toFixed(1); return (a === '0.0' ? '' : z > 0 ? '+' : '-') + a; };
-  const MODN = { ct: 'CT', mri: 'MRI', echo: 'echocardiography' }, PH = { s: 'systole', d: 'diastole' };
-  const EX = '7 y F, 120 cm, 22 kg, CT diastole\naortic root 24 x 22, STJ 17, ascending 18 x 17\nprox arch 13, distal arch 11, isthmus 8, diaphragm 10\nMPA 20 x 18, RPA 11, LPA 12';
-  let M = {}, notes = [], unread = [], edited = false, last = null, stat = 'mean', textStat = null;
-  const HINT = { mean: 'The average of your two diameters. The usual choice.', max: 'Your longer diameter against longest-diameter normals. For a dilated vessel.', min: 'Your shorter diameter against shortest-diameter normals. For a narrow vessel.' };
-  const setStat = s => { stat = s; document.querySelectorAll('#zs-stat button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s))); };
+  const num = v => v === '' || isNaN(+v) || +v <= 0 ? null : +v, f1 = x => x.toFixed(1), mm = x => String(Math.round(x * 10) / 10), zt = z => { const a = Math.abs(z).toFixed(1); return (a === '0.0' ? '' : z > 0 ? '+' : '-') + a; };
+  const MODN = { ct: 'CT', mri: 'MRI', echo: 'echocardiography' }, SETN = { ct: 'CT', mri: 'MR angiography', echo: 'PHN echo' }, PH = { s: 'systole', d: 'diastole' }, F = ['d1', 'd2', 'avg', 'area'];
+  const EX = '7 y F, 120 cm, 22 kg, CT diastole\nright sinus 21, left sinus 21, non-coronary sinus 20\nSTJ 17 x 16, ascending 18 x 17\nprox arch 13 x 12, distal arch 11 x 10, isthmus 8 x 7\ndiaphragm 10 x 9, MPA 20 x 18, RPA 11 x 10, LPA 12 x 10';
+  let M = {}, man = {}, from = {}, notes = [], unread = [], edited = false, last = null;
+
+  // what the reader wants in the report, remembered between visits
+  const sel = { max: true, min: true, mean: false, area: false }, OPT = { 'zs-orange': true, 'zs-oimp': true, 'zs-oref': true, 'zs-phn': false };
+  try { const s = JSON.parse(localStorage.getItem('zs.choices') || '{}'); Object.keys(sel).forEach(k => { if (typeof (s.sel || {})[k] === 'boolean') sel[k] = s.sel[k]; }); Object.keys(OPT).forEach(k => { if (typeof (s.opt || {})[k] === 'boolean') $(k).checked = s.opt[k]; }); if (s.fmt === 'table') $('zs-fmt').value = 'table'; if (s.open === false) $('zs-form').open = false; } catch (x) {}
+  if (!sel.max && !sel.min && !sel.mean) sel.max = sel.min = true;
+  const keep = () => { try { const opt = {}; Object.keys(OPT).forEach(k => { opt[k] = $(k).checked; }); localStorage.setItem('zs.choices', JSON.stringify({ sel, opt, fmt: $('zs-fmt').value, open: $('zs-form').open })); } catch (x) {} };
 
   // one row per site, in anatomical order
-  let grp = '';
+  let grp = ''; const heads = [], CELL = [['z1', 'longest or only diameter in mm'], ['z2', 'perpendicular diameter in mm'], ['z3', 'mean diameter in mm'], ['z4', 'area in mm2']];
   Z.SITES.forEach(s => {
-    if (s.g !== grp) { grp = s.g; $('zs-grid').append(el('h3', '', grp === 'a' ? 'Aorta' : 'Pulmonary arteries')); }
-    const r = el('div', 'tl-z'); r.id = 'z-' + s.k;
-    const lab = el('label', 'nm', s.name); lab.htmlFor = 'z1-' + s.k;
-    const box = el('span', 'dm'), mk = (id, n) => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = 'any'; i.inputMode = 'decimal'; i.id = id + '-' + s.k; i.setAttribute('aria-label', s.name + ', ' + n); i.addEventListener('input', () => { const c = M[s.k] || (M[s.k] = {}); c.d1 = num($('z1-' + s.k).value); c.d2 = num($('z2-' + s.k).value); edited = false; calc(); }); return i; };
-    box.append(mk('z1', 'diameter in mm'), el('span', '', 'x'), mk('z2', 'second diameter in mm, optional'), el('span', '', 'mm'));
-    const out = el('p', 'res'), bar = el('span', 'zb'); bar.append(el('span', 'n'), el('span', 'd')); bar.hidden = true;
-    r.append(lab, box, out, bar); $('zs-grid').append(r);
+    if (s.g !== grp) { grp = s.g; const h = el('div', 'zr zh'); h.append(el('h3', '', grp === 'a' ? 'Aorta' : 'Pulmonary arteries')); const c = el('span', 'zc'); CELL.forEach((q, i) => c.append(el('span', 'c' + i))); h.append(c); heads.push(c); $('zs-grid').append(h); }
+    const r = el('div', 'zr'), nm = el('div', 'zn'), lab = el('label', '', s.name), c = el('span', 'zc'), one = Z.SINUS.includes(s.k); r.id = 'z-' + s.k; lab.htmlFor = 'z1-' + s.k; nm.append(lab, el('span', 'zi'));
+    CELL.forEach(([id, n], j) => {
+      const w = el('span', 'c' + j); if (one && j) { c.append(w); return; }
+      const i = el('input'); i.type = 'number'; i.min = '0'; i.step = 'any'; i.inputMode = 'decimal'; i.id = id + '-' + s.k; i.setAttribute('aria-label', s.name + ', ' + (one ? 'cusp to opposite commissure in mm' : n));
+      i.addEventListener('input', () => { const m = {}; F.forEach((f, q) => { const x = $(CELL[q][0] + '-' + s.k), v = x ? num(x.value) : null; if (v) m[f] = v; }); if (Object.keys(m).length) M[s.k] = m; else delete M[s.k]; man[s.k] = Object.assign({}, m); edited = false; calc(); });
+      w.append(i, el('b', 'zv')); c.append(w);
+    });
+    r.append(nm, c); $('zs-grid').append(r);
   });
 
-  const P = () => { const a = num($('zs-age').value); return { age: $('zs-age').value === '' ? null : (a || 0) / +$('zs-ageu').value, sex: $('zs-sex').value || null, h: num($('zs-h').value), w: num($('zs-w').value), bsa: P.bsa || null }; };
-  const O = () => ({ mod: $('zs-mod').value, phase: $('zs-phase').value || null, stat, view: $('zs-view').value, set: $('zs-set').value });
+  const P = () => { const a = num($('zs-age').value), typed = num($('zs-bsai').value); return { age: $('zs-age').value === '' ? null : (a || 0) / +$('zs-ageu').value, sex: $('zs-sex').value || null, h: num($('zs-h').value), w: num($('zs-w').value), bsa: typed }; };
+  const O = () => ({ mod: $('zs-mod').value, phase: $('zs-phase').value || null, view: $('zs-view').value, set: $('zs-set').value });
 
+  // The box fills the fields. A field changed by hand stays, unless the box later says something different about it.
+  const same = (a, b) => F.every(f => ((a || {})[f] || null) === ((b || {})[f] || null));
   function fromText() {
     const t = $('zs-text').value, w = $('zs-phi'); w.hidden = true; edited = false;
-    const hits = C.findPHI(t); if (hits.length) { w.textContent = 'This looks like it contains ' + hits.join(', ') + '. Remove it to continue.'; w.hidden = false; M = {}; fill(); calc(); return; }
-    const r = Z.read(t); M = r.m; notes = r.notes; unread = r.unread; P.bsa = r.bsa;
-    if (r.age !== null) { const d = r.age * 365.25, u = d < 60 ? [365.25, Math.round(d)] : r.age < 2 && Math.abs(r.age * 12 - Math.round(r.age * 12)) < 0.02 ? [12, Math.round(r.age * 12)] : [1, Math.round(r.age * 100) / 100]; $('zs-ageu').value = String(u[0]); $('zs-age').value = u[1]; } else $('zs-age').value = '';
-    $('zs-sex').value = r.sex || ''; $('zs-h').value = r.h ? Math.round(r.h * 10) / 10 : ''; $('zs-w').value = r.w ? (r.w >= 10 ? Math.round(r.w * 10) / 10 : Math.round(r.w * 100) / 100) : '';
-    if (r.mod) $('zs-mod').value = r.mod; else if (/\d/.test(t)) notes.push('No modality was given. ' + $('zs-mod').selectedOptions[0].text + ' is selected.');
-    if (r.stat !== textStat) { textStat = r.stat; setStat(r.stat || 'mean'); }
-    $('zs-phase').value = r.phase || ''; if (r.view) $('zs-view').value = r.view;
+    const hits = C.findPHI(t); if (hits.length) { w.textContent = 'This looks like it contains ' + hits.join(', ') + '. Remove it to continue.'; w.hidden = false; M = {}; man = {}; from = {}; fill(); calc(); return; }
+    const r = Z.read(t), was = from; notes = r.notes; unread = r.unread; from = r;
+    Object.keys(man).forEach(k => { if (!same(r.m[k], (was.m || {})[k])) delete man[k]; });
+    M = Object.assign({}, r.m); Object.keys(man).forEach(k => { if (Object.keys(man[k]).length) M[k] = man[k]; else delete M[k]; });
+    const ch = k => (r[k] === undefined ? null : r[k]) !== (was[k] === undefined ? null : was[k]);
+    if (ch('age')) { if (r.age !== null) { const d = r.age * 365.25, u = d < 60 ? [365.25, Math.round(d)] : r.age < 2 && Math.abs(r.age * 12 - Math.round(r.age * 12)) < 0.02 ? [12, Math.round(r.age * 12)] : [1, Math.round(r.age * 100) / 100]; $('zs-ageu').value = String(u[0]); $('zs-age').value = u[1]; } else $('zs-age').value = ''; }
+    if (ch('sex')) $('zs-sex').value = r.sex || ''; if (ch('h')) $('zs-h').value = r.h ? Math.round(r.h * 10) / 10 : ''; if (ch('w')) $('zs-w').value = r.w ? (r.w >= 10 ? Math.round(r.w * 10) / 10 : Math.round(r.w * 100) / 100) : ''; if (ch('bsa')) $('zs-bsai').value = r.bsa || '';
+    if (r.mod && ch('mod')) $('zs-mod').value = r.mod; if (ch('phase')) $('zs-phase').value = r.phase || ''; if (r.view && ch('view')) $('zs-view').value = r.view;
+    if (!r.mod && /\d/.test(t)) notes.push('No modality was given. ' + $('zs-mod').selectedOptions[0].text + ' is selected.');
     fill(); calc();
   }
-  function fill() { Z.SITES.forEach(s => { const c = M[s.k] || {}; $('z1-' + s.k).value = c.d1 || ''; $('z2-' + s.k).value = c.d2 || ''; }); }
+  function fill() { Z.SITES.forEach(s => { const c = M[s.k] || {}; CELL.forEach(([id], j) => { const i = $(id + '-' + s.k); if (i) i.value = c[F[j]] || ''; }); }); }
 
-  function results(p, o) {
-    const out = [];
-    Z.SITES.forEach(s => { const m = M[s.k]; if (!m) return; const one = q => { q.site = s; if (q.x && !q.area && q.ref !== 'phn') q.phn = Z.phnZ(s.k, p, m.d2 ? (m.d1 + m.d2) / 2 : m.d1); out.push(q); }; if (m.d1) one(Z.diameter(s.k, p, o, m)); if (m.area) one(Z.area(s.k, p, o, m)); });
-    return out;
-  }
-  const size = q => { const m = M[q.k]; return q.area ? q.x + ' mm2' : m.d2 ? m.d1 + ' x ' + m.d2 + ' mm' : m.d1 + ' mm'; };
-  const off = q => q.z !== null && Math.abs(q.z) > 2;
-  const join = a => a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and ');
-  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-  const nm = q => q.site.name.replace(/^(\w)/, x => x.toLowerCase()) + (q.area ? ' area' : '');
+  const off = x => x.z !== null && Math.abs(x.z) > 2, bad = r => r.parts.some(off), scored = r => r.parts.some(x => x.z !== null);
+  const join = a => a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and '), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const name = r => r.site.name + (r.derived ? ', mean of three sinuses' : ''), low = r => name(r).replace(/^(\w)/, x => x.toLowerCase());
+  const range = x => x.w === 'area' ? Math.round(x.lo) + '-' + Math.round(x.hi) : f1(x.lo) + '-' + f1(x.hi);
+  const dir = r => { const o = r.parts.filter(off); return !o.length ? '' : o[0].z > 0 ? 'enlarged' : 'small'; };
+  const get = (r, w) => r.parts.find(x => x.w === w);
 
   function calc() {
-    const p = P(), o = O(), todo = [];
-    if (!p.h || !p.w) { /* keep a typed BSA */ } else P.bsa = null, p.bsa = null;
-    const b = Z.bsaFor(p), bm = Z.bsaFor(p, 'mosteller'), rs = results(p, o), done = rs.filter(q => q.z !== null), bad = done.filter(off);
-    $('zs-bsa').textContent = p.bsa ? 'BSA ' + p.bsa + ' m2, as typed.' : b ? 'BSA ' + b.toFixed(2) + ' m2 (Haycock)' + (o.mod === 'mri' && o.set === 'auto' ? ', ' + bm.toFixed(2) + ' m2 (Mosteller)' : '') + '.' : '';
-    $('zs-phasel').hidden = o.mod !== 'ct' || o.set === 'phn'; $('zs-viewl').hidden = o.mod !== 'mri' || o.set === 'phn'; $('zs-phnrow').hidden = o.mod === 'echo' || o.set === 'phn';
-    { const ct = o.mod === 'ct' && o.set === 'auto'; $('zs-stat').hidden = !ct; $('zs-stath').textContent = ct ? HINT[stat] + (stat === 'mean' ? '' : (Object.keys(M).some(k => k !== 'root' && M[k].d1 && !M[k].d2) ? ' A single number is taken as the ' + (stat === 'max' ? 'longest' : 'shortest') + '.' : '') + (M.root ? ' The root has mean normals only, so it stays on the mean.' : '')) : o.mod === 'mri' && o.set === 'auto' ? 'MRI: the shorter diameter is used for the aorta, because its normals were built that way.' : ''; }
+    const p = P(), o = O(), use = Z.normals(o), ct = use === 'ct', b = Z.bsaFor(p), bm = Z.bsaFor(p, 'mosteller'), todo = [];
+    const rows = Z.scores(p, o, sel, M), done = rows.filter(scored), out = done.filter(bad), cnt = done.filter(r => !r.derived), cout = cnt.filter(bad), parts = done.flatMap(r => r.parts.filter(x => x.z !== null).map(x => Object.assign({ r }, x)));
+    const any = f => Object.values(M).some(m => m[f]), cols = [true, true, ct && (sel.mean || any('avg')), sel.area || any('area')];
+    $('zs-bsa').textContent = p.bsa ? 'BSA ' + p.bsa + ' m2 is used, as typed.' : b ? 'BSA ' + b.toFixed(2) + ' m2 (Haycock)' + (use === 'mri' ? ', ' + bm.toFixed(2) + ' m2 (Mosteller, for the MR angiography normals)' : '') + '.' : '';
+    $('zs-bsai').placeholder = b && !p.bsa ? b.toFixed(2) : ''; $('zs-phasel').hidden = !ct; $('zs-viewl').hidden = use !== 'mri'; $('zs-phnrow').hidden = use === 'echo';
+    // which diameters
+    $('zs-statl').textContent = ct ? 'CT Z-scores to report' : 'Diameter used'; $('zs-stat').hidden = !ct; document.querySelectorAll('#zs-stat button').forEach(q => q.setAttribute('aria-pressed', String(sel[q.dataset.s])));
+    $('zs-stath').textContent = ct ? 'Pick one or more. Each is compared with its own normal values. A single number counts as the longest.' : use === 'mri' ? 'The MR angiography normals give one Z-score per vessel. The aorta uses your shorter diameter, because its normals were built that way.' : 'PHN gives one Z-score per vessel. If you enter two diameters, their mean is used.';
+    // grid
+    const T = ct ? ['Longest', 'Perpendic.', 'Mean', 'Area, mm2'] : ['Diameter', 'Second', 'Mean', 'Area, mm2'];
+    heads.forEach(h => [...h.children].forEach((c, i) => { c.textContent = T[i]; })); $('zs-grid').style.setProperty('--n', cols.filter(Boolean).length); $('zs-grid').classList.toggle('no2', !cols[2]); $('zs-grid').classList.toggle('no3', !cols[3]);
     Z.SITES.forEach(s => {
-      const row = $('z-' + s.k), q = rs.find(x => x.k === s.k && !x.area), a = rs.find(x => x.k === s.k && x.area), res = row.querySelector('.res'), bar = row.querySelector('.zb');
-      row.classList.toggle('off', !!(q && off(q) || a && off(a))); res.replaceChildren(); bar.hidden = !(q && q.z !== null);
-      const line = x => { if (x.z === null) return res.append(el('span', '', (x.area ? 'Area ' + x.x + ' mm2: ' : '') + (b ? 'no normal value for this site and age' : 'needs height and weight'))); res.append(el('b', '', (x.area ? 'Area ' + x.x + ' mm2, ' : '') + 'Z ' + zt(x.z)), el('span', '', 'normal ' + (dn(x) ? dn(x) + ' ' : '') + (x.area ? Math.round(x.lo) + '-' + Math.round(x.hi) : f1(x.lo) + '-' + f1(x.hi)) + ', ' + Z.REFS[x.ref].short + (x.phn ? '. PHN Z ' + zt(x.phn.z) : ''))); };
-      if (q) line(q); if (a) line(a);
-      if (q && q.z !== null) bar.querySelector('.d').style.left = Math.max(2, Math.min(98, 50 + q.z * 10)) + '%';
+      const row = $('z-' + s.k), r = rows.find(x => x.k === s.k), info = [], put = (j, x) => { const c = row.querySelector('.c' + j + ' .zv'); if (!c) return false; c.textContent = x.z === null ? '' : 'Z ' + zt(x.z); c.classList.toggle('hot', off(x)); return true; };
+      row.querySelectorAll('.zv').forEach(c => { c.textContent = ''; c.classList.remove('hot'); }); row.classList.toggle('off', !!r && bad(r)); const m3 = $('z3-' + s.k); if (m3) m3.placeholder = r && r.avg && !r.typedMean ? mm(r.avg) : '';
+      if (r) r.parts.forEach(x => {
+        if (x.z === null) { info.push(b ? 'no normal value here' : 'needs height and weight'); return; }
+        if (x.w === 'mean' && !cols[2]) info.push((r.derived ? 'mean of three ' : 'mean ') + mm(x.x) + ' mm, Z ' + zt(x.z)); else put({ max: 0, min: 1, mean: 2, area: 3, one: r.L ? 0 : r.S ? 1 : 2 }[x.w], x);
+        info.push((r.parts.length > 1 ? { max: 'longest ', min: 'perp. ', mean: 'mean ', area: 'area ', one: '' }[x.w] : 'normal ') + range(x));
+      });
+      const t = [...new Set(info)].join(', '); row.querySelector('.zi').textContent = (r && r.parts.filter(x => x.z !== null).length > 1 ? 'normal ' : '') + t || (Z.SINUS.includes(s.k) ? 'cusp to commissure' : '');
     });
     // notes
-    if (rs.length && !b) todo.push('Add height and weight, or a BSA.');
-    if (rs.length && p.age === null) todo.push('Age is missing, so it was not checked against the ages in the reference.');
-    if (p.age !== null && p.age >= 19 && done.length < rs.length) todo.push('These are normal values for children. They do not cover this age.');
-    if (o.mod === 'ct' && o.set === 'auto' && !o.phase && done.some(q => q.ref === 'ctao' || q.ref === 'ctpa')) { const d = results(p, Object.assign({}, o, { phase: 'd' })), df = done.filter(q => /^ct/.test(q.ref) && !q.area).map(q => d.find(x => x.k === q.k && !x.area).z - q.z); todo.push('Cardiac phase is not stated. Systolic normals were used. Diastolic normals would raise the Z-scores by up to ' + f1(Math.max(...df)) + '.'); }
+    if (rows.length && !b) todo.push('Add height and weight, or a BSA.');
+    if (rows.length && p.age === null) todo.push('Age is missing, so it was not checked against the ages in the reference.');
+    if (p.age !== null && p.age >= 19 && done.length < rows.length) todo.push('These are normal values for children. They do not cover this age.');
+    if (use !== o.mod && done.length) todo.push(SETN[use] + ' normals are being used for ' + (o.mod === 'echo' ? 'an echo' : o.mod === 'mri' ? 'an MRI' : 'a CT') + ' measurement, as you chose.');
+    if (ct && !o.phase && parts.some(x => /^ct/.test(x.ref))) { const d = Z.scores(p, Object.assign({}, o, { phase: 'd' }), sel, M), df = parts.filter(x => /^ct/.test(x.ref) && x.w !== 'area').map(x => get(d.find(q => q.k === x.r.k), x.w).z - x.z); if (df.length) todo.push('Cardiac phase is not stated. Systolic normals were used. Diastolic normals would raise the Z-scores by up to ' + f1(Math.max(...df)) + '.'); }
     if (b && (b < 0.16 || b > 2.8) && done.length) todo.push('This body size is outside the range that was studied.');
-    else if (done.some(q => (q.ref === 'kaiser' || q.ref === 'knobel') && (bm < Z.REFS[q.ref].bsaR[0] || bm > Z.REFS[q.ref].bsaR[1]))) todo.push('This body size is outside the range of the MR angiography studies.');
-    const fb = done.filter(q => q.fallback); if (fb.length) todo.push('PHN echo values were used for ' + join(fb.map(nm)) + (o.mod === 'mri' && p.age !== null && p.age < 2 ? ', because the MRI studies start at 2 years.' : ', because there is no ' + MODN[o.mod] + ' reference here.'));
-    done.filter(q => Math.abs(q.z) > 6).forEach(q => todo.push('Z ' + zt(q.z) + ' for the ' + nm(q) + ' is extreme. Check the number and its unit.'));
+    else if (parts.some(x => (x.ref === 'kaiser' || x.ref === 'knobel') && (bm < Z.REFS[x.ref].bsaR[0] || bm > Z.REFS[x.ref].bsaR[1]))) todo.push('This body size is outside the range of the MR angiography studies.');
+    if (!ct && rows.some(r => Z.SINUS.includes(r.k))) todo.push('Only the CT study has normals for each sinus. For MRI or echo, enter one aortic root diameter.');
+    const fb = done.filter(r => r.parts.some(x => x.fallback)); if (fb.length) todo.push('PHN echo values were used for ' + join(fb.map(low)) + (use === 'mri' && p.age !== null && p.age < 2 ? ', because the MRI studies start at 2 years.' : ', because there is no ' + SETN[use] + ' reference here.'));
+    rows.forEach(r => { const m = M[r.k] || {}; if (ct && r.k !== 'root' && m.d1 && m.d2 && m.d2 > m.d1) todo.push(r.site.name + ': the second diameter is larger, so it was taken as the longest.'); });
+    parts.filter(x => Math.abs(x.z) > 6).forEach(x => todo.push('Z ' + zt(x.z) + ' for the ' + low(x.r) + ' is extreme. Check the number and its unit.'));
     notes.forEach(n => todo.push(n)); if (unread.length) todo.push('Numbers without a vessel name were ignored: ' + unread.join(', ') + '.');
-    $('zs-todo').replaceChildren(...todo.map(t => el('li', '', t)));
+    $('zs-todo').replaceChildren(...[...new Set(todo)].map(t => el('li', '', t)));
     // headline
     const code = $('zs-code'); code.classList.toggle('idle', !done.length);
-    code.textContent = !rs.length ? 'Waiting for measurements' : !done.length ? 'Needs height and weight' : bad.length ? bad.length + ' of ' + done.length + ' outside normal' : done.length === 1 ? 'Within normal' : 'All ' + done.length + ' within normal';
-    if (rs.length && !done.length && b) code.textContent = 'No normal values for this age';
-    $('zs-list').replaceChildren(...bad.sort((x, y) => Math.abs(y.z) - Math.abs(x.z)).map(q => { const li = el('li'); li.append(el('span', '', q.site.name + (q.area ? ' area' : '')), el('b', '', 'Z ' + zt(q.z))); return li; }));
+    code.textContent = !rows.length ? 'Waiting for measurements' : !done.length ? (b ? 'No normal values here' : 'Needs height and weight') : out.length ? (cout.length || 1) + ' of ' + cnt.length + ' outside normal' : cnt.length === 1 ? 'Within normal' : 'All ' + cnt.length + ' within normal';
+    const peak = r => Math.max(...r.parts.filter(x => x.z !== null).map(x => Math.abs(x.z)));
+    $('zs-list').replaceChildren(...(cout.length ? cout : out).slice().sort((x, y) => peak(y) - peak(x)).map(r => { const li = el('li'); li.append(el('span', '', name(r)), el('b', '', 'Z ' + zs(r))); return li; }));
     $('zs-copy').disabled = $('zs-copyi').disabled = !done.length; $('zs-repwrap').hidden = !done.length;
-    last = { p, o, b, bm, done, bad: done.filter(off), rs }; if (!edited) $('zs-rep').value = done.length ? report(last) : '';
+    last = { p, o, use, b, bm, rows, done, out, parts }; if (!edited) $('zs-rep').value = done.length ? report(last) : '';
   }
 
-  // the report shows the BSA that was actually used
-  function bsaText(r) { if (r.p.bsa) return 'BSA ' + r.p.bsa + ' m2'; const f = new Set(r.done.map(q => Z.REFS[q.ref].bsa).filter(Boolean)); return 'BSA ' + (f.has('haycock') || !f.size ? r.b.toFixed(2) + ' m2 (Haycock)' : r.bm.toFixed(2) + ' m2 (Mosteller)'); }
+  // ---------- report ----------
+  const on = id => $(id).checked, zs = r => { const q = r.parts.filter(x => x.z !== null); return q.filter(x => x.w !== 'area' || q.length === 1).map(x => zt(x.z)).join(' and '); };
+  function bsaText(r) { if (r.p.bsa) return 'BSA ' + r.p.bsa + ' m2'; const f = new Set(r.parts.map(x => Z.REFS[x.ref].bsa).filter(Boolean)); return 'BSA ' + (f.has('haycock') || !f.size ? r.b.toFixed(2) + ' m2 (Haycock)' : r.bm.toFixed(2) + ' m2 (Mosteller)'); }
   function head(r) {
     const a = r.p.age, yrs = a === null ? '' : a < 60 / 365.25 ? Math.round(a * 365.25) + '-day-old' : a < 2 ? Math.round(a * 12) + '-month-old' : Math.floor(a + 1e-6) + '-year-old';
     const who = [yrs + (r.p.sex ? (yrs ? ' ' : '') + (r.p.sex === 'f' ? 'female' : 'male') : ''), r.p.h ? $('zs-h').value + ' cm' : '', r.p.w ? $('zs-w').value + ' kg' : '', bsaText(r)].filter(Boolean).join(', ');
-    return ['Aorta and pulmonary artery dimensions, ' + MODN[r.o.mod] + (r.o.mod !== 'ct' ? '' : r.o.phase ? ', ' + PH[r.o.phase] : r.done.some(q => q.dia) ? ' (phase not stated, systolic normals)' : '') + (r.done.some(q => q.dia) ? ', ' + ({ max: 'longest', min: 'shortest' }[r.o.stat] || 'mean') + ' diameters' : ''), cap(who)];
+    return ['Aorta and pulmonary artery dimensions, ' + MODN[r.o.mod] + (r.use !== 'ct' ? '' : r.o.phase ? ', ' + PH[r.o.phase] : r.parts.some(x => /^ct/.test(x.ref)) ? ' (phase not stated, systolic normals)' : ''), cap(who)];
   }
-  const dn = q => stat !== 'mean' && q.dia && q.stat !== stat ? q.dia : ''; // the heading names the diameter, so only an exception is named again
-  const range = q => (dn(q) ? dn(q) + ' ' : '') + (q.area ? Math.round(q.lo) + '-' + Math.round(q.hi) + ' mm2' : f1(q.lo) + '-' + f1(q.hi) + ' mm');
-  const showPHN = r => $('zs-phn').checked && r.o.mod !== 'echo' && r.o.set !== 'phn';
-  const refs = r => [...new Set(r.done.map(q => q.ref).concat(showPHN(r) && r.done.some(q => q.phn) ? ['phn'] : []))].map(k => Z.REFS[k]);
-  function rows(r) { return r.rs.map(q => [q.site.name + (q.area ? ' area' : ''), size(q), q.z === null ? 'n/a' : zt(q.z), q.z === null ? 'n/a' : range(q), q.phn ? zt(q.phn.z) : '', q]); }
+  const showPHN = r => on('zs-phn') && r.use !== 'echo';
+  const refs = r => [...new Set(r.parts.map(x => x.ref).concat(showPHN(r) && r.done.some(q => q.phn) ? ['phn'] : []))].map(k => Z.REFS[k]);
+  const zp = x => x.z === null ? '' : ' (Z ' + zt(x.z) + ')';
+  // "20 mm (Z +1.5) x 18 mm (Z +1.5)"
+  function sizes(r) {
+    const mx = get(r, 'max'), mn = get(r, 'min'), me = get(r, 'mean'), one = get(r, 'one'), ar = get(r, 'area'), l = [];
+    if (one) l.push((r.L && r.S ? mm(r.L) + ' x ' + mm(r.S) : mm(r.L || r.S || r.avg)) + ' mm' + zp(one));
+    else if (r.L && r.S) l.push(mx || mn ? mm(r.L) + ' mm' + (mx ? zp(mx) : '') + ' x ' + mm(r.S) + ' mm' + (mn ? zp(mn) : '') : mm(r.L) + ' x ' + mm(r.S) + ' mm');
+    else if (r.L) l.push(mm(r.L) + ' mm' + (mx ? zp(mx) : '')); else if (r.S) l.push('shortest ' + mm(r.S) + ' mm' + (mn ? zp(mn) : ''));
+    if (me) l.push((r.derived ? '' : 'mean ') + mm(me.x) + ' mm' + zp(me)); if (ar) l.push('area ' + ar.x + ' mm2' + zp(ar));
+    return l.join(', ');
+  }
+  function normal(r) {
+    const mx = get(r, 'max'), mn = get(r, 'min'), l = [], d = [get(r, 'one'), mx, mn].filter(x => x && x.z !== null); if (d.length) l.push(d.map(range).join(' x ') + ' mm');
+    const me = get(r, 'mean'), ar = get(r, 'area'); if (me && me.z !== null) l.push((d.length ? 'mean ' : '') + range(me) + ' mm'); if (ar && ar.z !== null) l.push((l.length ? 'area ' : '') + range(ar) + ' mm2'); return l.join(', ');
+  }
   function impression(r) {
-    const big = r.bad.filter(q => q.z > 0), small = r.bad.filter(q => q.z < 0), one = q => nm(q) + ' (' + size(q) + ', Z ' + zt(q.z) + ')', l = [];
-    if (big.length) l.push('Enlarged ' + join(big.map(one)) + '.'); if (small.length) l.push('Small ' + join(small.map(one)) + '.');
-    const ok = r.done.filter(q => !off(q)); if (ok.length) l.push(r.bad.length ? 'Other measured segments are within normal limits for body size.' : cap(join(ok.map(nm))) + (ok.length > 1 ? ' are' : ' is') + ' within normal limits for body size.');
-    if (r.o.stat !== 'mean' && r.done.some(q => q.stat === r.o.stat)) l.push('Z-scores are for the ' + (r.o.stat === 'max' ? 'longest' : 'shortest') + ' diameter' + (r.done.some(q => q.k === 'root' && !q.area) ? ' (root: mean).' : '.'));
+    const one = q => low(q) + ' (' + (q.derived ? mm(q.avg || get(q, 'mean').x) : q.L && q.S ? mm(q.L) + ' x ' + mm(q.S) : q.L || q.S || q.avg ? mm(q.L || q.S || q.avg) : get(q, 'area').x) + (q.L || q.S || q.avg || q.derived ? ' mm' : ' mm2') + ', Z ' + zs(q) + ')', l = [];
+    // the three sinuses read as one finding, and their mean is named only when no single sinus is outside
+    const isS = q => Z.SINUS.includes(q.k), sn = { rs: 'right', ls: 'left', ns: 'non-coronary' }, pick = r.out.filter(q => !(q.derived && r.out.some(isS)));
+    const say = (w, list) => { const s = list.filter(isS), rest = list.filter(q => !isS(q)).map(one); if (s.length > 1) rest.unshift('sinuses of Valsalva (' + s.map(q => sn[q.k] + ' ' + mm(q.parts[0].x) + ' mm, Z ' + zs(q)).join('; ') + ')'); else if (s.length) rest.unshift(one(s[0])); if (rest.length) l.push(w + ' ' + join(rest) + '.'); };
+    say('Enlarged', pick.filter(q => dir(q) === 'enlarged')); say('Small', pick.filter(q => dir(q) === 'small'));
+    const ok = r.done.filter(q => !bad(q) && !q.derived); if (ok.length) l.push(r.out.length ? 'Other measured segments are within normal limits for body size.' : cap(join(ok.map(low))) + (ok.length > 1 ? ' are' : ' is') + ' within normal limits for body size.');
     return l.join(' ');
   }
+  function foot(r) {
+    const n = [], ct = r.parts.some(x => /^ct/.test(x.ref)), has = w => r.parts.some(x => x.w === w && /^ct/.test(x.ref));
+    if (ct && has('max') && has('min')) n.push('Paired diameters are longest x perpendicular, each with its own Z-score.'); else if (has('min')) n.push('Z-scores are for the shortest diameter.');
+    if (r.done.some(q => Z.SINUS.includes(q.k))) n.push('Sinuses of Valsalva are measured from cusp to opposite commissure.');
+    if (r.parts.some(x => x.ref === 'kaiser') && r.done.some(q => q.L && q.S)) n.push('Aortic Z-scores use the shorter diameter.');
+    n.push('Normal range is Z -2 to +2.'); return n.join(' ');
+  }
+  const cite = r => refs(r).map(x => x.cite + ' (' + x.name + ')').join('; ') + '.';
+  function tail(r) { const l = []; if (on('zs-oimp')) l.push('Impression: ' + impression(r)); l.push(foot(r) + (on('zs-oref') ? ' References: ' + cite(r) : '')); return l; }
+  // table rows: the diameters on one line, a mean or an area on its own line
+  function table(r) {
+    const ph = showPHN(r), nr = on('zs-orange'), h = ['Site', 'Size', 'Z-score'].concat(nr ? ['Normal range'] : [], ph ? ['PHN echo Z'] : []), b = [];
+    r.rows.forEach(q => {
+      const add = (n, s, ps, u, first) => { const g = ps.filter(x => x.z !== null); b.push({ hot: ps.some(off), c: [n, s, g.length ? g.map(x => zt(x.z)).join(' x ') : 'n/a'].concat(nr ? [g.length ? g.map(range).join(' x ') + u : 'n/a'] : [], ph ? [first && q.phn ? zt(q.phn.z) : ''] : []) }); };
+      const d = q.parts.filter(x => /max|min|one/.test(x.w)), me = get(q, 'mean'), ar = get(q, 'area'); let first = true;
+      if (d.length) { add(name(q), (q.L && q.S ? mm(q.L) + ' x ' + mm(q.S) : mm(q.L || q.S || q.avg)) + ' mm', d, ' mm', true); first = false; }
+      if (me) { add(name(q) + (q.derived ? '' : ', mean'), mm(me.x) + ' mm', [me], ' mm', first); first = false; } if (ar) add(name(q) + ', area', ar.x + ' mm2', [ar], ' mm2', first);
+    });
+    return { h, b };
+  }
   function report(r) {
-    const L = head(r), rs = rows(r), ph = showPHN(r);
-    if ($('zs-fmt').value === 'table') { L.push('', ['Site', 'Size', 'Z-score', 'Normal range'].concat(ph ? ['PHN echo Z'] : []).join('\t')); rs.forEach(x => L.push(x.slice(0, ph ? 5 : 4).join('\t'))); }
-    else [['a', 'Aorta'], ['p', 'Pulmonary arteries']].forEach(([g, t]) => { const s = rs.filter(x => x[5].site.g === g); if (!s.length) return; L.push('', t); s.forEach(x => L.push(x[0] + ': ' + x[1] + (x[5].z === null ? ', no normal value available' : ', Z ' + x[2] + ' (normal ' + x[3] + ')' + (off(x[5]) ? (x[5].z > 0 ? ', enlarged' : ', small') : '') + (ph && x[4] ? ', PHN echo Z ' + x[4] : '')))); });
-    L.push('', 'Impression: ' + impression(r), '', 'Normal range is Z -2 to +2. References: ' + refs(r).map(x => x.cite + ' (' + x.name + ')').join('; ') + '.');
-    return L.join('\n');
+    const L = head(r), ph = showPHN(r);
+    if ($('zs-fmt').value === 'table') { const t = table(r); L.push('', t.h.join('\t')); t.b.forEach(x => L.push(x.c.join('\t'))); }
+    else [['a', 'Aorta'], ['p', 'Pulmonary arteries']].forEach(([g, t]) => { const s = r.rows.filter(q => q.site.g === g); if (!s.length) return; L.push('', t); s.forEach(q => L.push(name(q) + ': ' + sizes(q) + (!scored(q) ? ', no normal value available' : (dir(q) ? ', ' + dir(q) : '') + (on('zs-orange') ? '; normal ' + normal(q) : '')) + (ph && q.phn ? '; PHN echo Z ' + zt(q.phn.z) : ''))); });
+    const t = tail(r); L.push('', t[0]); if (t[1]) L.push('', t[1]); return L.join('\n');
   }
   function html(r) {
-    const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), ph = showPHN(r), td = (x, t) => '<' + (t || 'td') + ' style="border:1px solid #999;padding:3px 8px;text-align:left">' + x + '</' + (t || 'td') + '>', h = head(r);
-    return '<p>' + h.map(e).join('<br>') + '</p><table style="border-collapse:collapse"><tr>' + ['Site', 'Size', 'Z-score', 'Normal range'].concat(ph ? ['PHN echo Z'] : []).map(x => td(x, 'th')).join('') + '</tr>' + rows(r).map(x => '<tr>' + x.slice(0, ph ? 5 : 4).map((c, i) => td(i === 2 && off(x[5]) ? '<b>' + e(c) + '</b>' : e(c))).join('') + '</tr>').join('') + '</table><p>Impression: ' + e(impression(r)) + '</p><p>Normal range is Z -2 to +2. References: ' + e(refs(r).map(x => x.cite + ' (' + x.name + ')').join('; ')) + '.</p>';
+    const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), td = (x, t) => '<' + (t || 'td') + ' style="border:1px solid #999;padding:3px 8px;text-align:left">' + x + '</' + (t || 'td') + '>', t = table(r);
+    return '<p>' + head(r).map(e).join('<br>') + '</p><table style="border-collapse:collapse"><tr>' + t.h.map(x => td(x, 'th')).join('') + '</tr>' + t.b.map(x => '<tr>' + x.c.map((c, i) => td(i === 2 && x.hot ? '<b>' + e(c) + '</b>' : e(c))).join('') + '</tr>').join('') + '</table>' + tail(r).map(x => '<p>' + e(x) + '</p>').join('');
   }
   function copy(btn, text, rich) {
     const done = ok => { const o = btn.dataset.l || (btn.dataset.l = btn.textContent); btn.textContent = ok ? 'Copied' : 'Select the text and copy'; setTimeout(() => { btn.textContent = o; }, 1600); };
@@ -121,18 +171,19 @@
   }
 
   let timer; $('zs-text').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(fromText, 250); });
-  $('zs-ex').addEventListener('click', () => { $('zs-text').value = EX; fromText(); });
-  $('zs-clear').addEventListener('click', () => { $('zs-text').value = ''; $('zs-phase').value = ''; setStat('mean'); fromText(); });
-  ['zs-age', 'zs-h', 'zs-w'].forEach(i => $(i).addEventListener('input', () => { edited = false; calc(); }));
-  ['zs-ageu', 'zs-sex', 'zs-mod', 'zs-phase', 'zs-view', 'zs-set', 'zs-fmt', 'zs-phn'].forEach(i => $(i).addEventListener('change', () => { edited = false; if (i === 'zs-mod') notes = notes.filter(n => !/^No modality|^The CT ref/.test(n)); calc(); }));
+  const reset = t => { M = {}; man = {}; from = {}; ['zs-age', 'zs-h', 'zs-w', 'zs-bsai', 'zs-sex', 'zs-phase'].forEach(i => { $(i).value = ''; }); $('zs-ageu').value = '1'; $('zs-set').value = 'auto'; $('zs-text').value = t; fromText(); };
+  $('zs-ex').addEventListener('click', () => reset(EX)); $('zs-clear').addEventListener('click', () => reset(''));
+  ['zs-age', 'zs-h', 'zs-w', 'zs-bsai'].forEach(i => $(i).addEventListener('input', () => { edited = false; calc(); }));
+  ['zs-ageu', 'zs-sex', 'zs-mod', 'zs-phase', 'zs-view', 'zs-set'].forEach(i => $(i).addEventListener('change', () => { edited = false; if (i === 'zs-mod') notes = notes.filter(n => !/^No modality|^The CT ref/.test(n)); calc(); }));
+  ['zs-fmt', ...Object.keys(OPT)].forEach(i => $(i).addEventListener('change', () => { edited = false; keep(); calc(); }));
+  document.querySelectorAll('#zs-stat button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.s; if (k !== 'area' && sel[k] && ['max', 'min', 'mean'].filter(q => sel[q]).length === 1) return; sel[k] = !sel[k]; edited = false; keep(); calc(); }));
+  $('zs-form').addEventListener('toggle', keep);
   $('zs-rep').addEventListener('input', () => { edited = true; });
   $('zs-copy').addEventListener('click', e => copy(e.target, $('zs-rep').value, !edited && $('zs-fmt').value === 'table' ? html(last) : null));
   $('zs-copyi').addEventListener('click', e => copy(e.target, impression(last)));
 
-  document.querySelectorAll('#zs-stat button').forEach(b => b.addEventListener('click', () => { setStat(b.dataset.s); edited = false; calc(); }));
-
   // reference table
-  [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Longest, shortest and mean diameters each have their own normals. The root has only the mean of three sinus-to-commissure diameters.'],
+  [['CT, aorta', 'ctao', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Longest, shortest and mean diameters each have their own normals. Each sinus of Valsalva has its own, from cusp to opposite commissure, and so does the mean of the three.'],
    ['CT, pulmonary arteries', 'ctpa', '100, 0 to 18 years', 'ECG-gated, systole and diastole, double-oblique. Main PA midway between the valve and the bifurcation, branches just past the bifurcation.'],
    ['MRI, aorta', 'kaiser', '53, 2 to 20 years', 'Contrast MR angiography, shortest diameter. With two diameters, the shorter one is used.'],
    ['MRI, pulmonary arteries', 'knobel', '69, 2 to 20 years', 'Contrast MR angiography, width across the proximal branches, axial or oblique plane.'],
