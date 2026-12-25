@@ -104,3 +104,4 @@
 .tl-inc{border:0;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 16px}.tl-inc legend{font:600 15px var(--sans);padding:0}.tl-inc .tl-tick{margin-top:8px}#zs-phnrow{grid-column:1/-1}
 .tl-stat .tl-lab{margin:0 0 8px}.tl-pick{flex-wrap:nowrap;max-width:100%}
 @media (max-width:520px){.zr{grid-template-columns:minmax(0,1fr)}.zc{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}.zn label{padding-top:0}.tl-pick button{padding:0 11px;font-size:14.5px}}
+.tl-coa{grid-column:1/-1;margin-top:12px;flex-wrap:wrap;font-size:15.5px}.tl-coa[hidden]{display:none}

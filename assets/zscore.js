@@ -115,17 +115,19 @@
   const NAMES = [
     ['ns', new RegExp(cusp('non[- ]?coronary|\\bnon|\\bnc|\\bn', 'ncc').source + '|\\bnon[- ]?coronary')], ['rs', cusp('right|\\brt|\\br', 'rcc')], ['ls', cusp('left|\\blt|\\bl', 'lcc')],
     ['bca', /(?:distal|high|upper) asc(?:ending)?(?: ao(?:rta)?)?|proximal to (?:the )?(?:innominate|brachiocephalic)(?: artery)?|asc(?:ending)? ao(?:rta)? at (?:the )?(?:innominate|brachiocephalic)/],
-    ['ann', /(?:aortic (?:valve )?|av |ao )?annulus|aortic valve annulus/],
+    // structures that look like a site here but are not one: named, then left out
+    ['no', /\b(?:mitral|tricuspid|mv|tv|truncal|common av)(?: valve)? annulus|\b(?<!non[- ]?)coronary sinus(?! of)|\b(?:distal|hilar|lobar|interlobar) (?:(?:right|left) (?:branch )?(?:pulmonary artery|pulm(?:onary)? art(?:ery)?|pa)|rpa|lpa)\b|\b(?:(?:right|left) )?(?:upper|middle|lower|interlobar|descending)(?: lobe| lobar)? (?:pulmonary artery|pulm(?:onary)? art(?:ery)?|pa)\b/],
+    ['pva', /(?:pulmonary|pulmonic|pulm\.?|pv|pa)(?: valve)? annulus|annulus of (?:the )?pulmon(?:ary|ic)(?: valve)?|\bpva\b/],
+    ['ann', /(?:aortic (?:valve )?|av |ao )?annulus/],
     ['stj', /sino-?\s?tubular(?: junction| ridge)?|\bst ?j\b|st junction/],
     ['root', /(?:aortic |ao )?(?:root|sinus(?:es)?(?: of valsalva)?)|\bsov\b|\bsinuses\b|valsalva/],
-    ['dia', /(?:(?:desc(?:ending)?|thoraco-?abdominal|abdominal|distal)(?: thoracic)?(?: ao(?:rta)?)?|\bd ?ao\b|ao(?:rta)?)\s*(?:\(?(?:at|@)?\s*(?:the )?(?:level of )?(?:the )?(?:diaphragm(?:atic)?(?: hiatus)?|hiatus)\)?)|diaphragm(?:atic)?(?: aorta)?/],
+    ['dia', /(?:(?:desc(?:ending)?|thoraco-?abdominal|abdominal|distal)(?: thoracic)?(?: ao(?:rta)?)?|\bd ?ao\b|ao(?:rta)?)\s*(?:\(?(?:at|@|just above|above|near)?\s*(?:the )?(?:level of )?(?:the )?(?:diaphragm(?:atic)?(?: hiatus)?|hiatus)\)?)|(?:supra-?\s?)?diaphragm(?:atic)?(?: desc(?:ending)?)?(?: thoracic)?(?: ao(?:rta)?)?/],
     ['aao', /(?:mid[- ]?)?asc(?:ending)?(?: thoracic)?(?: ao(?:rta)?)?|\baa ?o\b|\basc ?ao\b/],
     ['parch', /(?:prox(?:imal)?|first|1st)(?: transverse)?(?: aortic)? arch|\bpta\b|\bt1\b|arch prox(?:imal)?/],
     ['darch', /(?:dist(?:al)?|second|2nd)(?: transverse)?(?: aortic)? arch|\bdta\b|\bt2\b|arch dist(?:al)?/],
     ['arch', /(?:mid[- ]?)?(?:transverse )?(?:aortic )?arch\b/],
     ['isth', /(?:aortic )?isthm(?:us|ic)(?: region)?/],
     ['dao', /(?:prox(?:imal)? |mid )?desc(?:ending)?(?: thoracic)?(?: ao(?:rta)?)?|\bd ?ao\b/],
-    ['pva', /(?:pulmonary|pulmonic|pulm|pv)(?: valve)? annulus|\bpva\b/],
     ['rpa', /right (?:branch )?(?:pulmonary artery|pulm(?:onary)? art(?:ery)?|pa)\b|\brpa\b/],
     ['lpa', /left (?:branch )?(?:pulmonary artery|pulm(?:onary)? art(?:ery)?|pa)\b|\blpa\b/],
     ['mpa', /(?:main )?(?:pulmonary (?:artery|trunk)|pulm(?:onary)? (?:art(?:ery)?|trunk))|\bmain pa\b|\bmpa\b|\bpa\b/]
@@ -168,9 +170,11 @@
       sw(/\b(?:non[- ]?coronary|non|nc?)\b\s*[:=]?\s*(\d)/, 'non-coronary'); sw(/\b(?:right|rt?)\b\s*[:=]?\s*(\d)/, 'right'); sw(/\b(?:left|lt?)\b\s*[:=]?\s*(\d)/, 'left');
       return hit > 1 ? ' ; ' + tail : all;
     });
+    // "descending aorta 7.5 x 7 mm at the diaphragm": the level comes after the size
+    t = t.replace(/\b(?:(?:desc(?:ending)?|distal|d)(?: thoracic)?(?: ?ao(?:rta)?)?|ao(?:rta)?)\b([^,;\n\da-z]{0,4}(?:(?:is|measures|of)\s*)?\d[\d.\sx*]*(?:mm|cm)?)\s*\(?\s*(?:(?:measured )?(?:at|@|just above|above|near)\s*)?(?:the )?(?:level of )?(?:the )?(?:diaphragm(?:atic hiatus)?|hiatus)\b\)?(?!\s*[:=]?\s*\d)/g, ' aorta at the diaphragm $1 ');
     // measurements: find each site name, then the number that goes with it
     const hits = []; let mask = t;
-    NAMES.forEach(([k, re]) => { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(mask))) { if (!m[0].trim()) { g.lastIndex++; continue; } hits.push({ k, i: m.index, e: m.index + m[0].length }); mask = mask.slice(0, m.index) + '\u0001'.repeat(m[0].length) + mask.slice(m.index + m[0].length); } });
+    NAMES.forEach(([k, re]) => { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(mask))) { if (!m[0].trim()) { g.lastIndex++; continue; } hits.push({ k, i: m.index, e: m.index + m[0].length, s: m[0] }); mask = mask.slice(0, m.index) + '\u0001'.repeat(m[0].length) + mask.slice(m.index + m[0].length); } });
     hits.sort((a, b) => a.i - b.i);
     const raw = [];
     const V = '(\\d+(?:\\.\\d+)?)';
@@ -183,7 +187,7 @@
         if (/\d/.test(pre)) seg = pre;
       }
       seg = seg.replace(/\bz\s*(?:-?\s*score)?s?\s*(?:of|is|=|:)?\s*[+-]?\d+(?:\.\d+)?/g, ' ');
-      const o = { k: h.k, unit: null, dec: false };
+      const o = { k: h.k, s: h.s, unit: null, dec: false };
       const ar = seg.match(new RegExp('(?:area\\s*(?:of|is|=|:)?\\s*)?' + V + '\\s*(mm2|mm\\^2|sq ?mm|cm2|cm\\^2|sq ?cm)')) || seg.match(new RegExp('area\\s*(?:of|is|=|:)?\\s*' + V));
       if (ar) { o.area = +ar[1] * (/cm/.test(ar[2] || '') ? 100 : 1); seg = seg.replace(ar[0], ' '); }
       // named diameters: "longest 20, shortest 18", "20 longest, 18 perpendicular", "mean 19"
@@ -205,10 +209,15 @@
     const global = /\b(?:all |in |units?:? ?)+(cm|mm)\b/.exec(t), looksCM = bare.length && !anyMM && bare.every(o => Math.max(...o.v) < 5) && bare.filter(o => /\./.test(o.txt)).length >= bare.length / 2;
     r.unitGuess = global ? global[1] : anyCM && !anyMM || looksCM ? 'cm' : 'mm';
     if (bare.length && r.unitGuess === 'cm' && !global) r.notes.push('Vessel sizes without a unit were read as cm.');
-    raw.forEach(o => {
+    const other = [];
+    // A size goes to a level only when its name says so. "Arch" alone waits until the named arch levels are placed.
+    raw.filter(o => o.k !== 'arch').concat(raw.filter(o => o.k === 'arch')).forEach(o => {
       let k = o.k;
+      if (k === 'no') { other.push(o.s.trim()); return; }
+      if (k === 'ann' && o.s.trim() === 'annulus') r.notes.push('"Annulus" was taken as the aortic annulus. Write "pulmonary annulus" if you meant that.');
+      if (k === 'arch' && /\bmid/.test(o.s)) { r.notes.push('The mid arch has no normal values here, so it was left out. Write "proximal arch" or "distal arch" if you measured there.'); return; }
+      if (k === 'arch' && r.m.parch) { r.notes.push('"Arch" without a level was left out, because the proximal arch was also given.'); return; }
       if (k === 'arch') { k = 'parch'; r.notes.push('"Arch" was taken as the proximal transverse arch. Write "distal arch" if you meant that.'); }
-      if (k === 'dao' && (r.mod === 'ct')) { k = 'dia'; r.notes.push('The CT reference measured the descending aorta at the diaphragm, so your value is compared with that level.'); }
       const f = (o.unit || r.unitGuess) === 'cm' ? 10 : 1, c = r.m[k] || (r.m[k] = {});
       if (o.v) {
         if (c.d1 || c.d2 || c.avg) { r.notes.push(SITES.find(s => s.k === k).name + ' was given more than once. The first value was kept.'); return; }
@@ -221,7 +230,8 @@
       if (o.area) (r.m[k] || (r.m[k] = {})).area = o.area;
     });
     // numbers that could not be placed
-    let left = mask; raw.forEach(() => {}); hits.forEach(() => {});
+    other.push(...mask.split(/[,;\n]/).filter(c => !/\u0001/.test(c) && /\d/.test(c)).map(c => (c.match(/(?:[a-z-]+ ){0,3}(?:aorta|artery|vein|valve|cava|coarctation|coarct|lvot|rvot)\b/) || [''])[0].trim()).filter(Boolean));
+    if (hits.length && other.length) r.notes.push('Left out, because this page has no place for it: ' + [...new Set(other)].join(', ').replace(/\b(?:[rl]?pa|[mt]v|[lr]vot)\b/g, x => x.toUpperCase()) + '.');
     if (!hits.length && /\d/.test(t)) r.unread = (t.match(/\d+(?:\.\d+)?/g) || []).slice(0, 6);
     r.notes = [...new Set(r.notes)];
     return r;
