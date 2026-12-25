@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="assets/site.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/tools.css?v=b789ed3c">
+<link rel="stylesheet" href="assets/tools.css?v=2d1a46e6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -106,12 +106,10 @@
  <div class="tl-grid">
   <div class="tl-in">
    <label class="tl-lab" for="zs-text">Type or paste everything here, in any order</label>
-   <textarea id="zs-text" rows="6" spellcheck="false" autocomplete="off" placeholder="7 y F, 120 cm, 22 kg, CT diastole&#10;root 24 x 22, STJ 19, AAo 20, isthmus 9&#10;MPA 22 x 20, RPA 11, LPA 12"></textarea>
-   <p class="tl-src">Sizes are in mm unless you write cm. For two diameters, write 24 x 22.</p>
+   <textarea id="zs-text" rows="6" spellcheck="false" autocomplete="off" placeholder="7 y F, 120 cm, 22 kg, CT diastole&#10;right sinus 24, left sinus 23, non-coronary sinus 22&#10;STJ 17 x 16, AAo 18 x 17, isthmus 8 x 7&#10;MPA 20 x 18, RPA 11 x 10, LPA 12 x 10"></textarea>
+   <p class="tl-src">This fills in the fields below. You can also type there directly. Sizes are in mm unless you write cm.</p>
    <div class="tl-warn" id="zs-phi" role="alert" hidden></div>
    <div class="tl-btns"><button type="button" class="btn btn-line" id="zs-ex">Try an example</button><button type="button" class="tl-link" id="zs-clear">Clear</button></div>
-   <div class="tl-stat"><div class="tl-pick" id="zs-stat" role="group" aria-label="CT diameter to compare"><button type="button" data-s="mean" aria-pressed="true">Mean</button><button type="button" data-s="max" aria-pressed="false">Longest</button><button type="button" data-s="min" aria-pressed="false">Shortest</button></div>
-   <p class="tl-src" id="zs-stath"></p></div>
   </div>
   <div class="tl-out" aria-live="polite">
    <div class="tl-res">
@@ -124,24 +122,31 @@
    <div class="tl-imp" id="zs-repwrap" hidden>
     <div class="tl-row"><label class="tl-lab" for="zs-rep">Report text</label><label class="tl-set">Format <select id="zs-fmt"><option value="lines">Lines</option><option value="table">Table</option></select></label></div>
     <textarea id="zs-rep" rows="15" spellcheck="false"></textarea>
-    <label class="tl-tick" id="zs-phnrow"><input type="checkbox" id="zs-phn"> <span>Add PHN echo Z-scores, to compare with an echo</span></label>
+    <fieldset class="tl-inc"><legend>Include in the report</legend>
+     <label class="tl-tick"><input type="checkbox" id="zs-orange" checked> <span>Normal ranges</span></label>
+     <label class="tl-tick"><input type="checkbox" id="zs-oimp" checked> <span>Impression</span></label>
+     <label class="tl-tick"><input type="checkbox" id="zs-oref" checked> <span>References</span></label>
+     <label class="tl-tick" id="zs-phnrow"><input type="checkbox" id="zs-phn"> <span>PHN echo Z-scores, to compare with an echo</span></label>
+    </fieldset>
+    <p class="tl-src">These choices are remembered in this browser. Measurements are not.</p>
    </div>
   </div>
   <div class="tl-check">
-   <details class="tl-more"><summary>Check or type the numbers one by one</summary>
+   <details class="tl-more" id="zs-form" open><summary>Patient, scan and measurements</summary>
    <div class="tl-fields">
     <label>Age<span class="tl-pair"><input id="zs-age" type="number" min="0" step="any" inputmode="decimal"><select id="zs-ageu" aria-label="Age unit"><option value="1">years</option><option value="12">months</option><option value="365.25">days</option></select></span></label>
     <label>Sex<select id="zs-sex"><option value="">Not given</option><option value="f">Female</option><option value="m">Male</option></select></label>
     <label>Height, cm<input id="zs-h" type="number" min="0" step="any" inputmode="decimal"></label>
     <label>Weight, kg<input id="zs-w" type="number" min="0" step="any" inputmode="decimal"></label>
-   </div>
-   <p class="tl-src" id="zs-bsa"></p>
-   <div class="tl-fields">
+    <label>BSA, m2, if known<input id="zs-bsai" type="number" min="0" step="any" inputmode="decimal"></label>
     <label>Modality<select id="zs-mod"><option value="ct">CT</option><option value="mri">MRI</option><option value="echo">Echo</option></select></label>
     <label id="zs-phasel">Cardiac phase<select id="zs-phase"><option value="">Not stated</option><option value="s">Systole</option><option value="d">Diastole</option></select></label>
     <label id="zs-viewl">PA measured on<select id="zs-view"><option value="axial">Axial plane</option><option value="oblique">Sagittal or oblique plane</option></select></label>
-    <label>Compare with<select id="zs-set"><option value="auto">Matched normals</option><option value="phn">PHN echo only</option></select></label>
+    <label>Normal values<select id="zs-set"><option value="auto">Match the scan</option><option value="ct">CT (Donthula)</option><option value="mri">MR angiography</option><option value="phn">Echo (PHN)</option></select></label>
    </div>
+   <p class="tl-src" id="zs-bsa"></p>
+   <div class="tl-stat"><p class="tl-lab" id="zs-statl">CT Z-scores to report</p><div class="tl-pick" id="zs-stat" role="group" aria-labelledby="zs-statl"><button type="button" data-s="max" aria-pressed="true">Longest</button><button type="button" data-s="min" aria-pressed="true">Perpendicular</button><button type="button" data-s="mean" aria-pressed="false">Mean</button><button type="button" data-s="area" aria-pressed="false">Area</button></div>
+   <p class="tl-src" id="zs-stath"></p></div>
    <div id="zs-grid"></div>
    </details>
   </div>
@@ -152,7 +157,7 @@
    <div><h3>Aorta</h3>
     <table class="tl-key"><thead><tr><th>No.</th><th>Where to measure</th><th>Normals</th></tr></thead><tbody>
      <tr><td>1</td><td><b>Annulus.</b> Hinge points of the valve leaflets.</td><td>Echo</td></tr>
-     <tr><td>2</td><td><b>Root.</b> Widest level of the sinuses.</td><td>CT, MRI, echo</td></tr>
+     <tr><td>2</td><td><b>Sinuses of Valsalva (root).</b> Widest level of the sinuses, each cusp to the opposite commissure.</td><td>CT, MRI, echo</td></tr>
      <tr><td>3</td><td><b>Sinotubular junction.</b> Where the sinuses end and the tube begins.</td><td>CT, MRI, echo</td></tr>
      <tr><td>4</td><td><b>Ascending aorta.</b> At the level of the right pulmonary artery.</td><td>CT, MRI, echo</td></tr>
      <tr><td>5</td><td><b>Distal ascending aorta.</b> Just before the brachiocephalic artery.</td><td>MRI</td></tr>
@@ -177,15 +182,11 @@
   </div>
   <div class="tl-three">
    <figure><img src="assets/measure-plane.svg?v=6d7505c4" width="525" height="380" loading="lazy" alt="A tilted vessel cut at a right angle gives a round 20 mm section. The same vessel cut by a straight axial slice gives an oval 23 mm section."><figcaption><b>Get the plane right first.</b> Line up two long views along the vessel, then measure on the slice that crosses both at a right angle (double oblique). A 20 mm vessel cut 30 degrees off reads 23 mm. In the ascending aorta of a 7-year-old, that adds almost 2 to the Z-score.</figcaption></figure>
-   <figure><img src="assets/measure-root.svg?v=ff3cfc7d" width="400" height="372" loading="lazy" alt="Aortic root in cross-section with three sinus-to-commissure diameters and one longer sinus-to-sinus diameter."><figcaption><b>Root.</b> The CT normals used here average three sinus-to-commissure diameters. Sinus to sinus is longer, by about 2.5 mm in adults, so it scores too high against them.</figcaption></figure>
+   <figure><img src="assets/measure-root.svg?v=d2495965" width="400" height="372" loading="lazy" alt="Aortic root in cross-section with three sinus-to-commissure diameters and one longer sinus-to-sinus diameter."><figcaption><b>Sinuses of Valsalva.</b> Measure three lines, each from a cusp to the opposite commissure. The CT normals cover the right, left and non-coronary sinus separately, and their mean. Sinus to sinus is longer, by about 2.5 mm in adults, so it scores too high against them.</figcaption></figure>
    <figure><img src="assets/measure-oval.svg?v=82e5b8b0" width="400" height="372" loading="lazy" alt="Oval vessel with its longest diameter and the shortest diameter at a right angle to it, both from inner edge to inner edge."><figcaption><b>Everywhere else.</b> Measure two diameters through the center, at right angles. Stay inside the wall, inner edge to inner edge, and note systole or diastole.</figcaption></figure>
   </div>
-  <h3>Mean, longest or shortest?</h3>
-  <table class="tl-key tl-when"><tbody>
-   <tr><td><b>Mean</b></td><td>Most reads, and vessels that are a little oval.</td></tr>
-   <tr><td><b>Longest</b></td><td>A dilated vessel. Give the diameter at a right angle to it as well.</td></tr>
-   <tr><td><b>Shortest</b></td><td>A narrow vessel, such as coarctation, a small arch or branch pulmonary artery stenosis. Measure at the tightest point.</td></tr>
-  </tbody></table>
+  <h3>Which diameter?</h3>
+  <p>On CT, report the longest diameter and the one perpendicular to it, each with its own Z-score. Look first at the longest for a dilated vessel, and at the shorter one, at the tightest point, for a narrow vessel. The CT studies call the second one the minimum diameter.</p>
   <p>For follow-up, repeat the diameter, level and phase used last time.</p>
   <p class="tl-src">Inner edge to inner edge, and reporting the longest diameter with its perpendicular, are from the 2022 ACC/AHA aortic disease guideline, <a href="https://doi.org/10.1161/CIR.0000000000001106">doi.org/10.1161/CIR.0000000000001106</a>. It records the root in mm as the largest sinus-to-sinus diameter. The adult sinus-to-sinus difference is from Burman ED, et al. Circ Cardiovasc Imaging 2008;1:104-113, <a href="https://doi.org/10.1161/CIRCIMAGING.108.768911">doi.org/10.1161/CIRCIMAGING.108.768911</a>.</p>
  </details>
@@ -250,5 +251,5 @@
 <p class="fine">This is a personal website. Views here are my own and do not represent the University of Wisconsin–Madison. The publication list and CV refresh weekly from PubMed; last refreshed 21 December 2026.</p>
 </div></footer>
 <nav class="dock" aria-label="Quick links"><a href="index.html#work">Research</a><a href="index.html#publications">Papers</a><a href="tools.html">Tools</a><a href="better-daily.html">Better Daily</a><a class="cv" href="Prashant-Nagpal-CV.pdf" download>CV</a></nav>
-<script src="assets/site.js" defer></script><script src="assets/cadrads.js?v=13e14f88" defer></script><script src="assets/ecv.js?v=b95e17cb" defer></script><script src="assets/zscore.js?v=7120bd68" defer></script><script src="assets/tools.js?v=e2c457f9" defer></script><script src="assets/ztool.js?v=2971b479" defer></script>
+<script src="assets/site.js" defer></script><script src="assets/cadrads.js?v=13e14f88" defer></script><script src="assets/ecv.js?v=b95e17cb" defer></script><script src="assets/zscore.js?v=ff3383f5" defer></script><script src="assets/tools.js?v=e2c457f9" defer></script><script src="assets/ztool.js?v=ba63f03f" defer></script>
 </body></html>
